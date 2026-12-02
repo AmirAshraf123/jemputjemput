@@ -26,6 +26,8 @@ export function setupWishes(c) {
   });
   load();
 }
+/** The wishes loaded for this invitation (for the live preview). */
+export const wishList = () => list;
 export async function load() {
   const on = cleanDetails(ctx.inv.details).wishes === "1";
   const { data, error } = await sb.from("wishes").select("id, name, message, hidden, created_at").eq("invitation_id", ctx.inv.id).order("created_at", { ascending: false });

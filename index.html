@@ -79,6 +79,74 @@
         </svg><b>Track</b><span>Replies count themselves.</span></div>
     </section>
 
+    <section class="showcase" aria-labelledby="scTitle">
+      <h2 class="sc-h" id="scTitle">See what your guests see</h2>
+      <p class="lead sc-lead">Six ways for guests to move through their invitation. Pick one and try it on the phone.
+      </p>
+      <div class="sc-grid">
+        <div class="sc-demo">
+          <div class="sc-views" id="scViews" role="group" aria-label="Layout"></div>
+          <p class="hint sc-help" id="scHelp" aria-live="polite"></p>
+          <div class="sc-phone" id="scPhone"><iframe id="scFrame" title="Example guest page"></iframe></div>
+        </div>
+        <div class="sc-side">
+          <h3 class="sc-sub">Example cards</h3>
+          <p class="hint">Tap one to open it on the phone.</p>
+          <ul class="sc-cards" id="scCards"></ul>
+          <h3 class="sc-sub">And every reply, in one list</h3>
+          <ul class="sc-stats">
+            <li><b>Akad nikah</b><span><b class="yes">6</b> coming · 0 waiting</span></li>
+            <li><b>Reception</b><span><b class="yes">7</b> coming · 1 waiting · 1 can't</span></li>
+          </ul>
+          <div class="sc-table-wrap" tabindex="0" role="region" aria-labelledby="scTableCap">
+            <table class="sc-table">
+              <caption id="scTableCap">Example guest list for a wedding with two events</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Guest</th>
+                  <th scope="col">Akad nikah</th>
+                  <th scope="col">Reception</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Auntie Rosnah &amp; family<small>4 seats</small></th>
+                  <td data-label="Akad nikah"><span class="pill yes">4 coming</span></td>
+                  <td data-label="Reception"><span class="pill yes">4 coming</span></td>
+                  <td data-label="Note">No seafood</td>
+                </tr>
+                <tr>
+                  <th scope="row">Uncle Lim<small>2 seats</small></th>
+                  <td data-label="Akad nikah"><span class="sc-na">Not invited</span></td>
+                  <td data-label="Reception"><span class="pill yes">2 coming</span></td>
+                  <td class="sc-empty"></td>
+                </tr>
+                <tr>
+                  <th scope="row">Kak Ros<small>3 seats</small></th>
+                  <td data-label="Akad nikah"><span class="pill yes">2 coming</span></td>
+                  <td data-label="Reception"><span class="pill no">Can't</span></td>
+                  <td data-label="Note">Flying back that night</td>
+                </tr>
+                <tr>
+                  <th scope="row">Daniel &amp; Mei<small>2 seats</small></th>
+                  <td data-label="Akad nikah"><span class="sc-na">Not invited</span></td>
+                  <td data-label="Reception"><span class="pill pending">Waiting</span></td>
+                  <td class="sc-empty"></td>
+                </tr>
+                <tr>
+                  <th scope="row">Ikha<small>From the group link</small></th>
+                  <td data-label="Akad nikah"><span class="sc-na">Not invited</span></td>
+                  <td data-label="Reception"><span class="pill yes">1 coming</span></td>
+                  <td data-label="Note">Vegetarian</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="panel signin-wrap" id="signinWrap" aria-labelledby="signinTitle">
       <h2 class="sec" id="signinTitle">Sign in to save and send</h2>
       <p class="hint" id="draftNote" hidden>Your card is kept. It'll be waiting after you sign in.</p>

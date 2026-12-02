@@ -1,5 +1,5 @@
 // The guest page's extra parts: a countdown, the schedule, a photo gallery and the wishes wall,
-// and the "flip" view, where the invitation becomes pages guests turn like a booklet.
+// and the page layouts (flip, slide, stack, stories, scroll), where the invitation becomes pages.
 import { sb, $ } from "./sb.js";
 import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn } from "./card.js";
 
@@ -100,6 +100,8 @@ function openViewer(i, from) {
 
 /* ---------- wishes wall ---------- */
 let wishes = null, wishesOk = true;
+/** For previews: shows these wishes instead of asking the server. */
+export function useWishes(list) { wishes = Array.isArray(list) ? list : []; wishesOk = true; }
 export async function loadWishes() {
   const d = cleanDetails(ctx.inv().details), link = ctx.link();
   wishes = null;
@@ -192,13 +194,20 @@ function palette() {
   };
 }
 
-/** Turns the page into a booklet. `parts`: { card, details, schedule, photos, reply, wishes } → the element for each (or null). */
-export function buildBook(parts, extras) {
-  document.body.classList.add("flip");
+/** The layouts guests can see. "card" is the plain page; the rest turn the parts into pages. */
+export const LAYOUTS = ["flip", "slide", "stack", "stories", "scroll"];
+let layout = "flip";
+const paged = () => layout !== "scroll";
+
+/** Turns the page into pages. `parts`: { card, details, schedule, photos, reply, wishes } → the element for each.
+ *  `kind`: one of LAYOUTS. */
+export function buildBook(parts, extras, kind = "flip") {
+  layout = LAYOUTS.includes(kind) ? kind : "flip";
+  document.body.classList.add("paged", "lay-" + layout);
   const main = document.querySelector(".gv");
   book = document.createElement("div");
   book.className = "book";
-  book.innerHTML = `<div class="pages"></div>
+  book.innerHTML = `${layout === "stories" ? '<nav class="story-bar"></nav>' : ""}<div class="pages"></div>
     <button type="button" class="pg-arrow pg-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
     <button type="button" class="pg-arrow pg-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
     <p class="vh" id="pgLive" aria-live="polite"></p>`;
@@ -217,15 +226,25 @@ export function buildBook(parts, extras) {
     const inner = pg.querySelector(".pg-inner");
     if (key === "card") extras.top.forEach((x) => inner.append(x));
     inner.append(el);
-    if (key === "card") inner.insertAdjacentHTML("beforeend", `<p class="pg-hint" aria-hidden="true"><span class="pg-hand">👆</span> <span class="pg-hint-t"></span></p>`);
+    if (key === "card") inner.insertAdjacentHTML("beforeend", `<div class="pg-foot"><button type="button" class="btn ghost sm pg-zoom" hidden></button>
+      <p class="pg-hint" aria-hidden="true"><span class="pg-hand">${layout === "scroll" ? "👇" : "👆"}</span> <span class="pg-hint-t"></span></p></div>`);
     holder.append(pg);
   }
   pages = [...holder.children];
   pages.at(-1).querySelector(".pg-inner").append(extras.foot);
   applyPalette();
+  relabel();
+  if (layout === "scroll") return setupScroll();
+
   book.querySelector(".pg-prev").onclick = () => go(cur - 1);
   book.querySelector(".pg-next").onclick = () => go(cur + 1);
   swipe(holder, (dir) => go(cur + dir));
+  // stories: a tap on the left of the page goes back, anywhere else goes on (but not on buttons, links or fields)
+  if (layout === "stories") holder.addEventListener("click", (e) => {
+    if (e.target.closest("a,button,input,textarea,select,label,summary,[tabindex]:not([tabindex=\"-1\"]),.gal,.wishes,.timeline") || getSelection()?.toString()) return;
+    const r = holder.getBoundingClientRect();
+    go(cur + (e.clientX - r.left < r.width * 0.3 ? -1 : 1));
+  });
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || document.body.classList.contains("env-lock")) return;
     if (e.target.closest?.("input,textarea,select,[contenteditable]") || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -233,14 +252,78 @@ export function buildBook(parts, extras) {
     if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
   });
   pages.forEach((p, i) => { p.hidden = i !== 0; p.inert = i !== 0; });
-  relabel();
+  if (layout === "stack") restack();
   pages[0].classList.add("on");
+  // the cover shrinks a tall card to fit the screen; a button shows it full size
+  book.querySelector(".pg-zoom").addEventListener("click", () => {
+    fullSize = !fullSize; fitCover();
+    if (!fullSize) pages[0].scrollTop = 0;
+    book.querySelector(".pg-zoom").focus();
+  });
+  let t = 0;
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitCover, 120); });
+  $("card").addEventListener("load", () => fitCover(), true);   // the photo arriving changes the height
+  document.fonts?.ready.then(() => fitCover());                // so do the card's fonts
+  fitCover();
 }
+
+/* scroll: one long page; parts rise into view, and the bar follows where the guest is */
+function setupScroll() {
+  book.querySelectorAll(".pg-arrow").forEach((b) => b.remove());
+  pages.forEach((p) => { p.hidden = false; p.inert = false; });
+  if (reduceMotion || !("IntersectionObserver" in window)) pages.forEach((p) => p.classList.add("on"));
+  else {
+    const rise = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); rise.unobserve(e.target); } }), { threshold: 0.12 });
+    pages.forEach((p) => rise.observe(p));
+  }
+  // the part crossing the middle of the screen is the current one
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) mark(pages.indexOf(e.target)); }), { rootMargin: "-45% 0px -50% 0px" });
+    pages.forEach((p) => spy.observe(p));
+  }
+}
+function mark(i) {
+  cur = i;
+  document.querySelectorAll(".pg-bar [data-go]").forEach((b, n) => (n === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  document.querySelectorAll(".story-bar [data-go]").forEach((b, n) => { b.classList.toggle("done", n < i); b.classList.toggle("now", n === i); n === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+}
+
+/* stack: the next two pages peek out underneath the top one */
+function restack() {
+  pages.forEach((p, i) => {
+    const depth = i - cur;
+    p.dataset.depth = depth >= 0 && depth <= 2 ? String(depth) : "";
+    if (depth > 0 && depth <= 2) { p.hidden = false; p.inert = true; p.setAttribute("aria-hidden", "true"); }
+    else p.removeAttribute("aria-hidden");
+    if (depth > 2) p.hidden = true;
+  });
+}
+
 function applyPalette() {
   const p = palette();
   for (const el of [book, document.querySelector(".pg-bar"), $("langSw")]) for (const [k, v] of Object.entries(p)) el?.style.setProperty(k, v);
   document.body.style.setProperty("--pg-back", p["--pg-back"]);
 }
+let fullSize = false;
+/** Shrinks the card on the cover so all of it shows without scrolling (unless the guest asked for full size).
+ *  It's scaled as a picture, and the space it no longer needs is taken back, so the page fits exactly. */
+export function fitCover() {
+  if (!book || !paged()) return;
+  const page = pages[0], card = $("card"), btn = book.querySelector(".pg-zoom");
+  const wasHidden = page.hidden; page.hidden = false;      // measure even while another page is showing
+  card.style.transform = ""; card.style.marginBottom = "";
+  btn.hidden = false;                                       // measure with room for the button underneath
+  btn.textContent = fullSize ? w("fitBack") : w("fitFull");
+  const over = page.querySelector(".pg-inner").scrollHeight - page.clientHeight, h = card.offsetHeight;
+  const fit = over > 2 && h ? Math.max(0.45, (h - over - 2) / h) : 1;
+  if (!fullSize && fit < 1) {
+    card.style.transform = `scale(${fit.toFixed(4)})`;
+    card.style.marginBottom = `${(-h * (1 - fit)).toFixed(1)}px`;
+  }
+  page.hidden = wasHidden;
+  btn.hidden = fit >= 1;
+}
+const HINT = { flip: "swipe", slide: "swipe", stack: "swipe", stories: "hintTap", scroll: "hintScroll" };
 /** Page titles and bar labels, in the page's current language. */
 export function relabel() {
   if (!book) return;
@@ -250,47 +333,86 @@ export function relabel() {
     const k = p.dataset.pg;
     return `<button type="button" data-go="${i}"${i === cur ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${esc(w(LABEL[k]))}</span></button>`;
   }).join("");
-  bar.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go)));
+  const sb = book.querySelector(".story-bar");
+  if (sb) {
+    sb.setAttribute("aria-label", w("pages"));
+    sb.innerHTML = pages.map((p, i) => `<button type="button" data-go="${i}"><span class="vh">${esc(w(LABEL[p.dataset.pg]))}</span></button>`).join("");
+  }
+  book.parentElement.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go)));
+  mark(cur);
   pages.forEach((p) => { const k = p.dataset.pg; p.querySelector("h2").textContent = w(LABEL[k]); });
-  const hint = book.querySelector(".pg-hint-t"); if (hint) hint.textContent = w("swipe");
-  book.querySelector(".pg-prev .vh").textContent = w("prev");
-  book.querySelector(".pg-next .vh").textContent = w("next");
-  arrows();
+  const hint = book.querySelector(".pg-hint-t"); if (hint) hint.textContent = w(HINT[layout]);
+  fitCover();
+  if (paged()) {
+    book.querySelector(".pg-prev .vh").textContent = w("prev");
+    book.querySelector(".pg-next .vh").textContent = w("next");
+    arrows();
+  }
 }
 function arrows() {
   book.querySelector(".pg-prev").hidden = cur === 0;
   book.querySelector(".pg-next").hidden = cur === pages.length - 1;
 }
-/** Turns to a page by its number or its key ("reply", "wishes"…). */
+// how each layout moves: [the page leaving, the page arriving] going forwards and backwards; "" = stays put
+const MOVES = {
+  flip: { fwd: ["turn-out", "under"], back: ["under", "turn-in"], watch: { fwd: "from", back: "to" } },
+  slide: { fwd: ["sl-out-l", "sl-in-r"], back: ["sl-out-r", "sl-in-l"], watch: { fwd: "to", back: "to" } },
+  stack: { fwd: ["st-away", ""], back: ["", "st-back"], watch: { fwd: "from", back: "to" } },
+  stories: { fwd: ["", "story-in"], back: ["", "story-in"], watch: { fwd: "to", back: "to" } },
+};
+const ALL_MOVES = ["turn-out", "turn-in", "under", "sl-out-l", "sl-in-r", "sl-out-r", "sl-in-l", "st-away", "st-back", "story-in", "fade-out"];
+/** Goes to a page by its number or its key ("reply", "wishes"…). */
 export function go(i, { focus = true } = {}) {
   if (!book) return false;
   if (typeof i === "string") i = pages.findIndex((p) => p.dataset.pg === i);
   if (i < 0 || i >= pages.length || i === cur || busy) return false;
-  const from = pages[cur], to = pages[i], fwd = i > cur;
+  const to = pages[i];
+  if (!paged()) {
+    to.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    mark(i);
+    if (focus) to.querySelector("h2")?.focus({ preventScroll: true });
+    return true;
+  }
+  const from = pages[cur], fwd = i > cur;
   cur = i;
-  to.hidden = false; to.inert = false; to.scrollTop = 0;
+  to.hidden = false; to.inert = false; to.removeAttribute("aria-hidden"); to.scrollTop = 0;
   from.inert = true;
-  document.querySelectorAll(".pg-bar [data-go]").forEach((b, n) => (n === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  mark(i);
   $("pgLive").textContent = `${w(LABEL[to.dataset.pg])}. ${w("pageOf", i + 1, pages.length)}`;
   arrows();
   let done = false, timer = 0;
   const finish = () => {
     if (done) return; done = true; clearTimeout(timer);
-    from.hidden = true; from.classList.remove("on", "turn-out", "turn-in", "under"); to.classList.remove("turn-out", "turn-in", "under");
+    from.hidden = true; from.classList.remove("on");
+    for (const p of [from, to]) p.classList.remove(...ALL_MOVES);
+    if (layout === "stack") restack();
     busy = false;
   };
   to.classList.add("on");
   if (focus) to.querySelector("h2")?.focus({ preventScroll: true });
-  if (reduceMotion) { from.classList.add("fade-out"); setTimeout(() => { from.classList.remove("fade-out"); finish(); }, 160); return true; }
+  if (layout === "stack") { restackDuring(i, fwd, from); }
+  if (reduceMotion) { from.classList.add("fade-out"); setTimeout(finish, 160); return true; }
   busy = true;
-  // forwards: the current page turns away over the next one; backwards: the earlier page turns back over this one
-  const moving = fwd ? from : to;
-  (fwd ? to : from).classList.add("under");
-  moving.classList.add(fwd ? "turn-out" : "turn-in");
-  // only the page's own turn counts, not the things inside it drifting into place
+  const m = MOVES[layout], [a, b] = fwd ? m.fwd : m.back;
+  if (a) from.classList.add(a);
+  if (b) to.classList.add(b);
+  const moving = m.watch[fwd ? "fwd" : "back"] === "from" ? from : to;
+  // only the page's own movement counts, not the things inside it drifting into place
   const onEnd = (e) => { if (e.target === moving && !e.pseudoElement) { moving.removeEventListener("animationend", onEnd); finish(); } };
   moving.addEventListener("animationend", onEnd);
   timer = setTimeout(() => { moving.removeEventListener("animationend", onEnd); finish(); }, 1200);   // in case the animation never reports back
   return true;
 }
+// stack: while the top page flies away (or back), the pages underneath slide into their new places
+function restackDuring(i, fwd, from) {
+  pages.forEach((p, n) => {
+    if (p === from && fwd) return;          // flying away on top
+    const depth = n - i;
+    if (depth >= 0 && depth <= 2) { p.hidden = false; p.dataset.depth = String(depth); }
+    else if (p !== from) p.dataset.depth = "";
+  });
+  if (!fwd) from.dataset.depth = "1";
+}
 export const flipping = () => !!book;
+/** After the invitation changes (in the editor's live preview): colours, labels and the cover's fit. */
+export function refreshBook() { if (!book) return; applyPalette(); relabel(); }

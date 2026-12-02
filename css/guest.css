@@ -678,24 +678,24 @@ dialog.gal-view::backdrop {
   font-weight: 600
 }
 
-/* ---------- flip view: the invitation as pages ---------- */
-body.flip {
+/* ---------- page layouts (flip, slide, stack, stories, scroll): the invitation as pages ---------- */
+body.paged {
   background: var(--pg-back, #3b3a33);
   overflow: hidden;
   height: 100dvh
 }
 
-body.flip .wrap {
+body.paged .wrap {
   padding: 0
 }
 
-body.flip .gv {
+body.paged .gv {
   max-width: none;
   display: block;
   padding: 0
 }
 
-body.flip .foot-note {
+body.paged .foot-note {
   margin: 18px 0 0;
   text-align: center
 }
@@ -1036,7 +1036,7 @@ body.flip .foot-note {
 }
 
 /* the language switch floats at the top, and music sits above the bar */
-body.flip .pg-lang {
+body.paged .pg-lang {
   position: fixed;
   z-index: 15;
   top: calc(10px + env(safe-area-inset-top, 0px));
@@ -1046,17 +1046,17 @@ body.flip .pg-lang {
 }
 
 /* with a language switch, the pages start below it */
-body.flip.has-lang .book {
+body.paged.has-lang .book {
   margin-top: calc(48px + env(safe-area-inset-top, 0px));
   height: calc(100dvh - 92px - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
 }
 
-body.flip .pg-lang:empty {
+body.paged .pg-lang:empty {
   display: none
 }
 
 
-body.flip .music-btn {
+body.paged .music-btn {
   bottom: calc(96px + env(safe-area-inset-bottom, 0px))
 }
 
@@ -1082,6 +1082,267 @@ body.flip .music-btn {
   }
 }
 
-body.flip .pg-lang button {
+body.paged .pg-lang button {
   white-space: nowrap
+}
+
+/* under the cover: "See it full size", and the swipe hint */
+.pg-foot {
+  display: grid;
+  justify-items: center;
+  gap: 8px
+}
+
+.pg-zoom[hidden] {
+  display: none
+}
+
+/* ---------- slide: pages glide sideways ---------- */
+.page.sl-in-r,
+.page.sl-in-l,
+.page.sl-out-l,
+.page.sl-out-r {
+  z-index: 2;
+  animation: .5s cubic-bezier(.22, .61, .36, 1) both
+}
+
+.page.sl-in-r {
+  animation-name: slInR
+}
+
+.page.sl-in-l {
+  animation-name: slInL
+}
+
+.page.sl-out-l {
+  animation-name: slOutL
+}
+
+.page.sl-out-r {
+  animation-name: slOutR
+}
+
+@keyframes slInR {
+  from {
+    transform: translateX(calc(100% + 24px))
+  }
+}
+
+@keyframes slInL {
+  from {
+    transform: translateX(calc(-100% - 24px))
+  }
+}
+
+@keyframes slOutL {
+  to {
+    transform: translateX(calc(-100% - 24px)) scale(.94);
+    opacity: .4
+  }
+}
+
+@keyframes slOutR {
+  to {
+    transform: translateX(calc(100% + 24px)) scale(.94);
+    opacity: .4
+  }
+}
+
+/* ---------- stack: a pile of pages; the top one flies off ---------- */
+body.lay-stack .book {
+  padding-bottom: 26px
+}
+
+body.lay-stack .page {
+  transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .45s;
+  transform-origin: center bottom
+}
+
+body.lay-stack .page[data-depth="0"] {
+  z-index: 3
+}
+
+body.lay-stack .page[data-depth="1"] {
+  z-index: 2;
+  filter: brightness(.9);
+  transform: translateY(13px) scale(.95);
+  opacity: .9;
+  overflow: hidden
+}
+
+body.lay-stack .page[data-depth="2"] {
+  z-index: 1;
+  filter: brightness(.8);
+  transform: translateY(26px) scale(.9);
+  opacity: .75;
+  overflow: hidden
+}
+
+/* the pages underneath show only their edges */
+body.lay-stack .page[data-depth="1"] .pg-inner,
+body.lay-stack .page[data-depth="2"] .pg-inner {
+  visibility: hidden
+}
+
+body.lay-stack .page.st-away {
+  z-index: 4;
+  animation: stAway .55s cubic-bezier(.55, .06, .68, .19) forwards
+}
+
+body.lay-stack .page.st-back {
+  z-index: 4;
+  animation: stBack .55s cubic-bezier(.22, .61, .36, 1) both
+}
+
+@keyframes stAway {
+  to {
+    transform: translate(-125%, 40px) rotate(-14deg);
+    opacity: .6
+  }
+}
+
+@keyframes stBack {
+  from {
+    transform: translate(-125%, 40px) rotate(-14deg);
+    opacity: .6
+  }
+}
+
+/* ---------- stories: full screen, progress across the top ---------- */
+body.lay-stories .book {
+  width: min(480px, 100vw);
+  height: calc(100dvh - env(safe-area-inset-bottom, 0px));
+  padding: 8px 8px 10px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px
+}
+
+body.lay-stories.has-lang .book {
+  height: calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+}
+
+body.lay-stories .pg-bar {
+  display: none
+}
+
+body.lay-stories .page {
+  border-radius: 18px
+}
+
+.story-bar {
+  display: flex;
+  gap: 4px
+}
+
+.story-bar button {
+  flex: 1;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative
+}
+
+.story-bar button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .35)
+}
+
+.story-bar button.done::before,
+.story-bar button.now::before {
+  background: #fff
+}
+
+.story-bar button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  border-radius: 4px
+}
+
+.page.story-in {
+  z-index: 2;
+  animation: storyIn .35s ease-out both
+}
+
+@keyframes storyIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04)
+  }
+}
+
+body.lay-stories .music-btn {
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px))
+}
+
+/* ---------- scroll: one long page, parts rise into view ---------- */
+body.paged.lay-scroll {
+  overflow: visible;
+  height: auto
+}
+
+body.lay-scroll .book {
+  height: auto;
+  perspective: none;
+  padding: 12px 12px calc(100px + env(safe-area-inset-bottom, 0px))
+}
+
+body.lay-scroll .book .pages {
+  height: auto;
+  display: grid;
+  gap: 16px
+}
+
+body.lay-scroll .page {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+  scroll-margin-top: 60px
+}
+
+body.lay-scroll .page .pg-inner {
+  min-height: 0
+}
+
+body.lay-scroll .page:not(.on) {
+  opacity: 0;
+  transform: translateY(26px)
+}
+
+body.lay-scroll .page.on {
+  opacity: 1;
+  transform: none;
+  transition: opacity .7s ease, transform .7s cubic-bezier(.22, .61, .36, 1)
+}
+
+body.lay-scroll.has-lang .book {
+  margin-top: calc(48px + env(safe-area-inset-top, 0px))
+}
+
+body.lay-scroll .pg-lang {
+  position: fixed
+}
+
+@media (prefers-reduced-motion:reduce) {
+  body.lay-stack .page {
+    transition: none
+  }
+
+  body.lay-scroll .page:not(.on) {
+    opacity: 1;
+    transform: none
+  }
+}
+
+/* the cover's card, scaled to fit the page */
+body.paged .page[data-pg="card"] #card {
+  transform-origin: top center
 }

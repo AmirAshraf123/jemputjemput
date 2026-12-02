@@ -26,8 +26,9 @@ All file paths below are relative to the top of the project folder.
 | `js/effects.js` | Falling petals, sparkles and confetti, and stickers blooming in, when guests open the card |
 | `js/edit.js`, `js/dashboard.js`, `js/invite.js`, `js/landing.js` | The code for each page |
 | `js/edit-events.js`, `js/edit-guest-events.js` | Separate events: setting them up, and who's invited to which |
-| `js/invite-pages.js` | The guest page's countdown, schedule, photos and wishes, and the pages to flip through |
-| `js/edit-guestpage.js`, `js/edit-wishes.js` | Editor: how guests see it (card or pages), photos for the Photos page, and the wishes list |
+| `js/invite-pages.js` | The guest page's countdown, schedule, photos and wishes, and the page layouts (flip, stack, stories, slide, scroll) |
+| `js/landing-showcase.js` | The home page's live demo phone, example cards and sample guest list |
+| `js/edit-guestpage.js`, `js/edit-wishes.js`, `js/edit-preview.js` | Editor: the layout, photos for the Photos page, the wishes list, and the live guest-page preview |
 | `js/edit-languages.js`, `js/edit-import.js`, `js/edit-checkin.js`, `js/edit-palette.js`, `js/edit-export.js` | Other parts of the editor: second language, importing guests, check-in, colours from the photo, saving as a picture or PDF |
 | `js/sb.js` | Connects to Supabase and a few shared helpers |
 | `css/base.css` | Styles every page shares |

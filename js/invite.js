@@ -5,14 +5,16 @@
 import { sb, $, toast } from "./sb.js";
 import { playFall, bloom } from "./effects.js";
 import { words } from "./words.js";
-import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, renderWishes, buildBook, relabel, go, flipping } from "./invite-pages.js";
+import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, useWishes, renderWishes, buildBook, relabel, refreshBook, fitCover, go, flipping } from "./invite-pages.js";
 import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName } from "./card.js";
 
 const params = new URLSearchParams(location.search);
 const parts = location.hash.slice(1).split("/");
 const isGroup = parts[0] === "g";
 const groupToken = isGroup ? (parts[1] || "").replace(/[^a-f0-9]/gi, "") : "";
-const preview = (isGroup ? parts[2] : parts[1]) === "preview" || params.has("preview");
+// "#embed": the live preview inside the editor (and the demo on the home page). The page that holds it sends the invitation.
+const embedded = parts[0] === "embed" && window.parent !== window;
+const preview = embedded || (isGroup ? parts[2] : parts[1]) === "preview" || params.has("preview");
 let token = isGroup ? "" : (parts[0] || params.get("g") || "").replace(/[^a-f0-9]/gi, "");
 
 let inv = null, guest = null, draft = null, maxSeats = 1, openingDone = false, music = null;
@@ -29,7 +31,7 @@ setupPages({
   w: (k, ...a) => w(k, ...a), lang: () => lang, inv: () => inv, guest: () => guest, preview,
   link: () => (mode === "group" && !token ? { kind: "group", token: groupToken } : token ? { kind: "guest", token } : null),
 });
-$("previewNote").hidden = !preview;
+$("previewNote").hidden = !preview || embedded;
 // Opening a different invitation link in the same tab only changes the part after "#", which doesn't reload the page.
 window.addEventListener("hashchange", () => location.reload());
 
@@ -47,7 +49,32 @@ const lastCopy = (k) => { try { return JSON.parse(localStorage.getItem(offlineKe
 const noSignal = (error) => !navigator.onLine || /fetch|network|load failed/i.test(error?.message || "");
 function showOffline() { const n = $("offlineNote"); if (n) { n.textContent = w("offline"); n.hidden = false; } }
 
-await start();
+if (embedded) startEmbedded(); else await start();
+
+/* The live preview: the editor sends { inv, guest, wishes } whenever something changes. If the layout or the set of
+   pages changes, the page starts afresh (the editor sends the invitation again when it says it's ready). */
+function startEmbedded() {
+  let shape = "";
+  const shapeOf = (x) => { const d = cleanDetails(x.details); return JSON.stringify([d.view, d.opening, d.lang2 ? 1 : 0, d.gallery.length > 0, d.wishes, d.extras.some((e) => e.text.trim() || e.time.trim())]); };
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== "jemput:show") return;
+    const m = e.data;
+    if (shape && shape !== shapeOf(m.inv)) { location.reload(); return; }
+    inv = m.inv;
+    useWishes(m.wishes || []);
+    if (!shape) {
+      shape = shapeOf(inv);
+      guest = { name: m.guest || "", seats: 2, status: "pending", coming: 0, dietary: "", note: "", replies: {} };
+      maxSeats = 2; mode = "personal"; token = "";
+      setEvents(eventsOf(cleanDetails(inv.details)).map((x) => x.id));
+      setTitle(); render();
+      return;
+    }
+    setEvents(eventsOf(cleanDetails(inv.details)).map((x) => x.id));
+    renderCard(); renderDetails(); renderRsvp(); renderParts(); refreshBook();
+  });
+  window.parent.postMessage({ type: "jemput:ready" }, location.origin);
+}
 
 async function start() {
   if (isGroup) {
@@ -129,7 +156,7 @@ function renderCard() {
   if (!lang || (lang !== d.lang1 && lang !== d.lang2)) lang = pickLang(d);
   $("langSw").innerHTML = langSwitchHTML(d, lang);
   // flip pages: the schedule has a page of its own, so the cover leaves it out
-  const cd = cleanDetails(inv.details), cover = cd.view === "flip" && cd.extras.some((x) => x.text.trim() || x.time.trim())
+  const cd = cleanDetails(inv.details), cover = cd.view !== "card" && cd.extras.some((x) => x.text.trim() || x.time.trim())
     ? { ...inv, details: { ...inv.details, hidden: [...cd.hidden, "extras"] } } : inv;
   $("card").innerHTML = cardHTML(cover, guest?.name, lang, myEv.map((e) => e.id));
 }
@@ -180,14 +207,16 @@ function render() {
   const has = renderParts();
   if (!openingDone) {
     openingDone = true;
-    if (cleanDetails(inv.details).view === "flip") {
-      // pages to flip through: the card, then each part that has something in it
+    const view = cleanDetails(inv.details).view;
+    if (view !== "card") {
+      // pages (to flip, slide, stack, tap through or scroll): the card, then each part that has something in it
       buildBook({
         card: $("card"), details: $("details"), ...(has.schedule ? { schedule: $("schedSec") } : {}),
         ...(has.photos ? { photos: $("gallery") } : {}), reply: $("rsvp"), ...(has.wishes ? { wishes: $("wishesSec") } : {}),
-      }, { top: [$("offlineNote"), $("previewNote")], foot: document.querySelector(".foot-note") });
+      }, { top: [$("offlineNote"), $("previewNote")], foot: document.querySelector(".foot-note") }, view);
       $("langSw").classList.add("pg-lang");
       document.body.classList.toggle("has-lang", !!cleanDetails(inv.details).lang2);
+      fitCover();   // the language switch takes room at the top
     }
     setupMusic(); setupOpening();
   }
@@ -195,9 +224,9 @@ function render() {
 /** The countdown, schedule, photos and wishes. Says which of them have anything to show. */
 function renderParts() {
   renderCountdown($("details"));
-  const flip = cleanDetails(inv.details).view === "flip";
-  const schedule = flip && renderSchedule($("schedSec"));
-  if (!flip) $("schedSec").hidden = true;
+  const paged = cleanDetails(inv.details).view !== "card";
+  const schedule = paged && renderSchedule($("schedSec"));
+  if (!paged) $("schedSec").hidden = true;
   return { schedule, photos: renderGallery($("gallery")), wishes: renderWishes($("wishesSec")) };
 }
 
@@ -431,7 +460,7 @@ function setupMusic() {
 
 /* ---------- a Reply button that stays at the bottom of the screen until the reply form is in view ---------- */
 function replyButton() {
-  if (cleanDetails(inv.details).view === "flip") return;   // the page bar has its own Reply button
+  if (cleanDetails(inv.details).view !== "card") return;   // the page bar has its own Reply button
   const pending = mode === "group" || (guest && guest.status === "pending") || !!draft;
   if (!replyBtn) {
     replyBtn = document.createElement("button");

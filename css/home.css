@@ -43,7 +43,9 @@
 
 .signin input {
   flex: 1 1 220px
-}@media (max-width:860px) {
+}
+
+@media (max-width:860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr)
   }
@@ -277,7 +279,9 @@
   padding: 0;
   background: none;
   max-width: none
-}@media (max-width:860px) {
+}
+
+@media (max-width:860px) {
   .hero {
     gap: 20px
   }
@@ -337,4 +341,318 @@
 
 .dz-body p {
   margin: 0
+}
+
+/* ---------- see what your guests see ---------- */
+.showcase {
+  margin: 56px 0;
+  display: grid;
+  gap: 10px
+}
+
+.sc-h {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15
+}
+
+.sc-lead {
+  margin: 0 0 14px
+}
+
+.sc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start
+}
+
+@media (max-width:860px) {
+  .sc-grid {
+    grid-template-columns: minmax(0, 1fr)
+  }
+}
+
+.sc-demo {
+  display: grid;
+  justify-items: center;
+  gap: 10px
+}
+
+.sc-views {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px
+}
+
+.sc-view {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 14px/1 var(--ui);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer
+}
+
+.sc-view[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink)
+}
+
+.sc-view:focus-visible,
+.sc-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px
+}
+
+.sc-help {
+  margin: 0;
+  text-align: center;
+  min-height: 2.8em;
+  max-width: 34ch
+}
+
+.sc-phone {
+  --s: .8;
+  position: relative;
+  width: calc(406px * var(--s));
+  height: calc(816px * var(--s));
+  border-radius: calc(40px * var(--s));
+  background: #111;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 24px 60px rgba(40, 30, 10, .25)
+}
+
+.sc-phone iframe {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 390px;
+  height: 800px;
+  border: 0;
+  border-radius: 32px;
+  background: #fff;
+  transform: scale(var(--s));
+  transform-origin: -8px -8px;
+  translate: calc(8px * var(--s) - 8px) calc(8px * var(--s) - 8px)
+}
+
+@media (max-width:380px) {
+  .sc-phone {
+    --s: .74
+  }
+}
+
+.sc-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0
+}
+
+.sc-sub {
+  margin: 10px 0 0;
+  font: 700 18px var(--ui)
+}
+
+.sc-side .hint {
+  margin: -4px 0 4px
+}
+
+.sc-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px
+}
+
+.sc-card {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 8px 8px 10px;
+  display: grid;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--fg);
+  font: 600 14px var(--ui)
+}
+
+.sc-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent)
+}
+
+.sc-card-pic {
+  display: block;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none
+}
+
+.sc-card-pic .card {
+  width: 360px;
+  max-width: none;
+  zoom: .44;
+  box-shadow: none
+}
+
+@media (max-width:560px) {
+  .sc-card-pic {
+    height: 130px
+  }
+
+  .sc-card-pic .card {
+    zoom: .3
+  }
+}
+
+.sc-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px
+}
+
+.sc-stats li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: grid;
+  gap: 2px
+}
+
+.sc-stats b.yes {
+  color: var(--yes);
+  font-size: 18px
+}
+
+.sc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface)
+}
+
+.sc-table-wrap:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 520px
+}
+
+.sc-table caption {
+  text-align: left;
+  padding: 12px 14px 4px;
+  color: var(--muted);
+  font-size: 13px
+}
+
+.sc-table th,
+.sc-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  vertical-align: top
+}
+
+.sc-table thead th {
+  border-top: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted)
+}
+
+.sc-table tbody th {
+  font-weight: 600
+}
+
+.sc-table small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px
+}
+
+.sc-na {
+  color: var(--muted);
+  font-size: 13px
+}
+
+.sc-table tbody th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--fg)
+}
+
+.sc-table tbody th small {
+  text-transform: none;
+  letter-spacing: 0
+}
+
+/* phones: each guest becomes a small card, like the real guest list */
+@media (max-width:640px) {
+  .sc-table {
+    min-width: 0
+  }
+
+  .sc-table-wrap {
+    border: 0;
+    background: none
+  }
+
+  .sc-table caption {
+    padding: 0 0 8px
+  }
+
+  .sc-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 6px 12px
+  }
+
+  .sc-table tbody th {
+    grid-column: 1/-1;
+    padding: 0;
+    border: 0
+  }
+
+  .sc-table tbody td {
+    padding: 0;
+    border: 0
+  }
+
+  .sc-table tbody td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    font-size: 12px;
+    margin-bottom: 2px
+  }
+
+  .sc-table tbody td[data-label="Note"] {
+    grid-column: 1/-1
+  }
+
+  .sc-table .sc-empty {
+    display: none
+  }
 }

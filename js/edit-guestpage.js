@@ -1,16 +1,22 @@
 // Editor, Reveal step: how guests see the invitation (one card or pages to flip), the countdown,
 // the wishes wall, and the photos for the Photos page.
 import { $, sb, toast } from "./sb.js";
-import { esc, cleanDetails, photoUrl, MAX_GALLERY, countdownOn } from "./card.js";
+import { esc, cleanDetails, photoUrl, MAX_GALLERY, countdownOn, VIEWS, VIEW_HELP } from "./card.js";
 import { load as loadWishList } from "./edit-wishes.js";
+import { setMode as previewMode } from "./edit-preview.js";
 
 let ctx = null;
 const inv = () => ctx.inv;
 /** ctx: { inv, user, queueSave(), shrink(file) → { blob, type, ar }, fromHeic(file) → file } */
 export function setupGuestPage(c) {
   ctx = c;
-  // (flip pages have the countdown on until it's switched off)
-  document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListener("change", () => save({ view: r.value })));
+  // one tile per layout, each with a small moving picture of how it behaves
+  $("viewGrid").innerHTML = Object.entries(VIEWS).map(([k, name]) => `<label class="vp-tile">
+      <input type="radio" name="view" value="${k}" class="vh-input">
+      <span class="vp-pic vp-${k}" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="vp-name">${esc(name)}</span></label>`).join("");
+  // (every layout except the plain card has the countdown on until it's switched off)
+  $("viewGrid").addEventListener("change", (e) => { if (e.target.name !== "view") return; save({ view: e.target.value }); previewMode("guest"); });
   $("countdownOn").addEventListener("change", (e) => save({ countdown: e.target.checked ? "1" : "0" }));
   $("wishesOn").addEventListener("change", (e) => { save({ wishes: e.target.checked ? "1" : "" }); loadWishList(); });
   $("galFile").addEventListener("change", async (e) => { const files = [...e.target.files]; e.target.value = ""; await addPhotos(files); });
@@ -23,7 +29,7 @@ export function setupGuestPage(c) {
       sb.storage.from("photos").remove([gone.path]);
       ($("galList").querySelector(`[data-gdel="${Math.min(i, list.length - 1)}"]`) || $("galBtn")).focus();
     } else if (up) {
-      const i = +up.dataset.gup; [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      const i = +up.dataset.gup;[list[i - 1], list[i]] = [list[i], list[i - 1]];
       save({ gallery: list }); fill();
       ($("galList").querySelector(`[data-gup="${i - 1}"]`) || $("galList").querySelector(`[data-gdel="${i - 1}"]`))?.focus();
     }
@@ -36,6 +42,7 @@ export function fill() {
   if (!ctx) return;
   const d = cleanDetails(inv().details);
   document.querySelectorAll('input[name="view"]').forEach((r) => (r.checked = r.value === d.view));
+  $("viewHelp").textContent = VIEW_HELP[d.view];
   $("countdownOn").checked = countdownOn(d);
   $("wishesOn").checked = d.wishes === "1";
   $("galList").innerHTML = d.gallery.map((p, i) => `<li>

@@ -47,18 +47,81 @@
         <div class="form" id="designForm">
           <nav class="ready ready-m" id="readyM" aria-label="Ready to send"></nav>
           <div class="steps" role="tablist" aria-label="Design steps" id="steps">
-            <button type="button" role="tab" id="st-details" data-step="details" aria-controls="step-details"
-              aria-selected="true"><span class="n" aria-hidden="true">1</span>Details</button>
-            <button type="button" role="tab" id="st-style" data-step="style" aria-controls="step-style"
-              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">2</span>Style</button>
-            <button type="button" role="tab" id="st-decorate" data-step="decorate" aria-controls="step-decorate"
-              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">3</span>Decorate</button>
             <button type="button" role="tab" id="st-reveal" data-step="reveal" aria-controls="step-reveal"
-              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">4</span>Reveal</button>
+              aria-selected="true"><span class="n" aria-hidden="true">1</span>Reveal</button>
+            <button type="button" role="tab" id="st-details" data-step="details" aria-controls="step-details"
+              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">2</span>Details</button>
+            <button type="button" role="tab" id="st-style" data-step="style" aria-controls="step-style"
+              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">3</span>Style</button>
+            <button type="button" role="tab" id="st-decorate" data-step="decorate" aria-controls="step-decorate"
+              aria-selected="false" tabindex="-1"><span class="n" aria-hidden="true">4</span>Decorate</button>
           </div>
 
-          <!-- 1 DETAILS -->
-          <div class="step" id="step-details" role="tabpanel" aria-labelledby="st-details">
+          <!-- 1 REVEAL -->
+          <div class="step" id="step-reveal" role="tabpanel" aria-labelledby="st-reveal">
+            <fieldset data-open-phone="1">
+              <legend>
+                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
+                    aria-controls="sec12"><span class="sec-title">Layout</span></button></h2>
+              </legend>
+              <div class="sec-body" id="sec12">
+                <div class="view-pick" role="radiogroup" aria-labelledby="viewLbl" aria-describedby="viewHelp">
+                  <p class="f-lbl" id="viewLbl">How guests move through it</p>
+                  <div class="vp-grid" id="viewGrid"></div>
+                  <p class="hint vp-help" id="viewHelp"></p>
+                </div>
+                <div class="opt-list">
+                  <label class="chk"><input type="checkbox" id="countdownOn"> Countdown to the day</label>
+                  <label class="chk"><input type="checkbox" id="wishesOn"> Wishes wall: guests leave a few kind
+                    words <button type="button" class="info" aria-expanded="false" aria-controls="i-wishes"
+                      aria-label="More about the wishes wall">i</button></label>
+                  <p class="more" id="i-wishes" hidden>Everyone with a link can read them. You can hide or delete any
+                    wish on the Guests tab.</p>
+                </div>
+                <h3 class="sub-h">Photos page</h3>
+                <ul class="gal-edit" id="galList" aria-label="Photos for the Photos page"></ul>
+                <div><label class="btn sm ghost" for="galFile" id="galBtn">Add photos</label>
+                  <input type="file" id="galFile"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+                </div>
+                <p class="hint" id="galNote">Up to 12. Guests tap one to see it bigger.</p>
+              </div>
+            </fieldset>
+            <fieldset data-open-phone="1">
+              <legend>
+                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
+                    aria-controls="sec10"><span class="sec-title">Envelope, music and petals</span></button></h2>
+              </legend>
+              <div class="sec-body" id="sec10">
+                <label class="f">Opening<select id="opening" data-k="opening"></select></label>
+                <div class="row">
+                  <label class="f">Falling from the top<select id="fall" data-k="fall"></select></label>
+                  <div class="f fx-play"><button type="button" class="btn sm ghost" id="fxPlay">Play on preview</button>
+                  </div>
+                </div>
+                <label class="chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one</label>
+                <p class="hint">Skipped if a guest's phone is set to reduce motion.</p>
+                <h3 class="sub-h">Background music</h3>
+                <div id="musicNone">
+                  <label class="btn sm ghost" for="musicFile" id="musicBtn">Add music</label>
+                  <input type="file" id="musicFile" accept="audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,.mp3,.m4a,.aac"
+                    hidden>
+                </div>
+                <div id="musicSet" hidden class="music-set">
+                  <audio id="musicPreview" controls preload="none"></audio>
+                  <button type="button" class="btn sm ghost" id="removeMusic">Remove music</button>
+                </div>
+                <p class="hint" id="musicNote">MP3 or M4A, up to 10 MB. <button type="button" class="info"
+                    aria-expanded="false" aria-controls="i-music" aria-label="More about music">i</button></p>
+                <p class="more" id="i-music" hidden>Guests tap a play button to start it. Only use music you have the
+                  right to share.</p>
+              </div>
+            </fieldset>
+            <div class="step-next"><button type="button" class="btn" data-go="details">Next: Details</button></div>
+          </div>
+
+          <!-- 2 DETAILS -->
+          <div class="step" id="step-details" role="tabpanel" aria-labelledby="st-details" hidden>
             <fieldset data-open-phone="1">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
@@ -150,10 +213,11 @@
                 </div>
               </div>
             </fieldset>
-            <div class="step-next"><button type="button" class="btn" data-go="style">Next: Style</button></div>
+            <div class="step-next"><button type="button" class="btn ghost" data-go="reveal">Back</button><button
+                type="button" class="btn" data-go="style">Next: Style</button></div>
           </div>
 
-          <!-- 2 STYLE -->
+          <!-- 3 STYLE -->
           <div class="step" id="step-style" role="tabpanel" aria-labelledby="st-style" hidden>
             <fieldset data-open-phone="1">
               <legend>
@@ -320,7 +384,7 @@
                 type="button" class="btn" data-go="decorate">Next: Decorate</button></div>
           </div>
 
-          <!-- 3 DECORATE -->
+          <!-- 4 DECORATE -->
           <div class="step" id="step-decorate" role="tabpanel" aria-labelledby="st-decorate" hidden>
             <fieldset id="fdBox" data-open-phone="1">
               <legend>
@@ -356,74 +420,9 @@
               </div>
             </fieldset>
             <div class="step-next"><button type="button" class="btn ghost" data-go="style">Back</button><button
-                type="button" class="btn" data-go="reveal">Next: Reveal</button></div>
-          </div>
-
-          <!-- 4 REVEAL -->
-          <div class="step" id="step-reveal" role="tabpanel" aria-labelledby="st-reveal" hidden>
-            <fieldset data-open-phone="1">
-              <legend>
-                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec12"><span class="sec-title">Guest page</span></button></h2>
-              </legend>
-              <div class="sec-body" id="sec12">
-                <div class="view-pick" role="radiogroup" aria-labelledby="viewLbl">
-                  <p class="f-lbl" id="viewLbl">How guests see it</p>
-                  <label class="view-opt"><input type="radio" name="view" value="card"> <span class="vo-pic vo-card"
-                      aria-hidden="true"><i></i></span><span><b>One card</b><small>The card, with the details and reply
-                        form below it</small></span></label>
-                  <label class="view-opt"><input type="radio" name="view" value="flip"> <span class="vo-pic vo-flip"
-                      aria-hidden="true"><i></i><i></i><i></i></span><span><b>Pages to flip</b><small>Like a booklet:
-                        card, details, schedule, photos, reply and wishes</small></span></label>
-                </div>
-                <label class="chk"><input type="checkbox" id="countdownOn"> Countdown to the day</label>
-                <label class="chk"><input type="checkbox" id="wishesOn"> Wishes wall: guests leave a few kind words
-                  <button type="button" class="info" aria-expanded="false" aria-controls="i-wishes"
-                    aria-label="More about the wishes wall">i</button></label>
-                <p class="more" id="i-wishes" hidden>Everyone with a link can read them. You can hide or delete any wish
-                  on the Guests tab.</p>
-                <h3 class="sub-h">Photos page</h3>
-                <ul class="gal-edit" id="galList" aria-label="Photos for the Photos page"></ul>
-                <div><label class="btn sm ghost" for="galFile" id="galBtn">Add photos</label>
-                  <input type="file" id="galFile"
-                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
-                </div>
-                <p class="hint" id="galNote">Up to 12. Guests tap one to see it bigger.</p>
-              </div>
-            </fieldset>
-            <fieldset data-open-phone="1">
-              <legend>
-                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec10"><span class="sec-title">Envelope, music and petals</span></button></h2>
-              </legend>
-              <div class="sec-body" id="sec10">
-                <label class="f">Opening<select id="opening" data-k="opening"></select></label>
-                <div class="row">
-                  <label class="f">Falling from the top<select id="fall" data-k="fall"></select></label>
-                  <div class="f fx-play"><button type="button" class="btn sm ghost" id="fxPlay">Play on preview</button>
-                  </div>
-                </div>
-                <label class="chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one</label>
-                <p class="hint">Skipped if a guest's phone is set to reduce motion.</p>
-                <h3 class="sub-h">Background music</h3>
-                <div id="musicNone">
-                  <label class="btn sm ghost" for="musicFile" id="musicBtn">Add music</label>
-                  <input type="file" id="musicFile" accept="audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,.mp3,.m4a,.aac"
-                    hidden>
-                </div>
-                <div id="musicSet" hidden class="music-set">
-                  <audio id="musicPreview" controls preload="none"></audio>
-                  <button type="button" class="btn sm ghost" id="removeMusic">Remove music</button>
-                </div>
-                <p class="hint" id="musicNote">MP3 or M4A, up to 10 MB. <button type="button" class="info"
-                    aria-expanded="false" aria-controls="i-music" aria-label="More about music">i</button></p>
-                <p class="more" id="i-music" hidden>Guests tap a play button to start it. Only use music you have the
-                  right to share.</p>
-              </div>
-            </fieldset>
-            <div class="step-next"><button type="button" class="btn ghost" data-go="decorate">Back</button><button
                 type="button" class="btn" data-go="guests">Next: Add guests</button></div>
           </div>
+
         </div>
         <div class="preview" id="preview">
           <h2 class="sec">Preview</h2>
@@ -439,7 +438,16 @@
                   stroke-linecap="round" stroke-linejoin="round" />
               </svg><span class="lbl">Redo</span></button>
           </div>
-          <div id="pvLang" class="pv-lang"></div>
+          <div class="pv-mode" role="group" aria-label="What the preview shows">
+            <button type="button" class="pv-mode-btn" data-pvmode="card" aria-pressed="true">Card</button>
+            <button type="button" class="pv-mode-btn" data-pvmode="guest" aria-pressed="false">Guest page</button>
+          </div>
+          <div id="pvLang" class="pv-lang pv-card-only"></div>
+          <div class="pv-guest" id="pvGuest" hidden>
+            <div class="pv-phone" id="pvPhone"><iframe id="pvGuestFrame" title="Guest page preview"></iframe></div>
+            <p class="hint pv-guest-note">Try it: swipe, tap the bar, switch language. Replies and wishes can't be sent
+              from here.</p>
+          </div>
           <div class="pv-frame" id="pvFrame">
             <div class="pv-scale" id="pvScale">
               <div id="designCard"></div>
@@ -447,9 +455,9 @@
           </div>
           <div class="pv-bar">
             <span class="pv-save" id="pvSave" aria-live="polite"></span>
-            <button type="button" class="btn sm ghost" id="pvDownload">Save image</button>
-            <button type="button" class="btn sm ghost" id="pvPdf">Print PDF</button>
-            <button type="button" class="btn sm ghost" id="pvFull">Full size</button>
+            <button type="button" class="btn sm ghost pv-card-only" id="pvDownload">Save image</button>
+            <button type="button" class="btn sm ghost pv-card-only" id="pvPdf">Print PDF</button>
+            <button type="button" class="btn sm ghost pv-card-only" id="pvFull">Full size</button>
             <button type="button" class="btn sm ghost" id="pvToggle" aria-expanded="true" aria-controls="pvFrame">Hide
               preview</button>
           </div>

@@ -1,5 +1,6 @@
 import { sb, isConfigured, $, showSetupNotice, toast } from "./sb.js";
 import { cardHTML, thumbHTML, PRESETS, presetById, OCCASIONS, defaultDetailsFor, initialsFor, esc } from "./card.js";
+import { setupShowcase } from "./landing-showcase.js";
 
 /* ---------- try it: a live card that updates as you type, kept for after sign-in ---------- */
 const DRAFT = "jemput.draft";
@@ -47,6 +48,7 @@ $("try").addEventListener("submit", async (e) => {
   $("google").focus({ preventScroll: true });
 });
 renderTry();
+setupShowcase();
 
 if (!isConfigured) showSetupNotice();
 

@@ -45,6 +45,21 @@ label.chk input {
   width: auto
 }
 
+/* tick boxes keep their natural size; the whole row (at least 36px tall) is what gets tapped */
+label.chk {
+  min-height: 36px
+}
+
+label.chk input[type=checkbox],
+label.chk input[type=radio] {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 2px 0 0;
+  flex: none;
+  accent-color: var(--accent)
+}
+
 h3.sub-h {
   font: 700 16px var(--ui);
   color: var(--fg);
@@ -2058,85 +2073,271 @@ fieldset.ev-pick {
   gap: 8px
 }
 
-.view-opt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+.vp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px
+}
+
+@media (max-width:420px) {
+  .vp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+.vh-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none
+}
+
+.vp-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
-  cursor: pointer
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--fg);
+  transition: border-color .15s, background .15s
 }
 
-.view-opt:has(input:checked) {
+.vp-tile:hover {
+  border-color: var(--ctl-line)
+}
+
+.vp-tile:has(input:checked) {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
   background: var(--accent-soft)
 }
 
-.view-opt:has(input:focus-visible) {
+.vp-tile:has(input:focus-visible) {
   outline: 3px solid var(--accent);
   outline-offset: 2px
 }
 
-.view-opt input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent)
+.vp-help {
+  margin: 0;
+  min-height: 1.4em
 }
 
-.view-opt>span:last-child {
-  display: grid;
-  gap: 2px
-}
-
-.view-opt small {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.35
-}
-
-.vo-pic {
-  flex: none;
+/* the little moving pictures */
+.vp-pic {
   position: relative;
-  width: 34px;
-  height: 44px
+  width: 44px;
+  height: 52px;
+  color: var(--muted)
 }
 
-.vo-pic i {
+.vp-tile:has(input:checked) .vp-pic {
+  color: var(--accent)
+}
+
+.vp-pic i {
   position: absolute;
-  inset: 0;
+  inset: 4px 8px;
   border: 1.5px solid currentColor;
   border-radius: 5px;
   background: var(--surface)
 }
 
-.vo-card i::after {
-  content: "";
-  position: absolute;
-  left: 7px;
-  right: 7px;
-  top: 10px;
-  height: 2px;
-  background: currentColor;
-  box-shadow: 0 6px 0 currentColor, 0 12px 0 currentColor
+.vp-card i:nth-child(n+2),
+.vp-flip i:nth-child(3),
+.vp-slide i:nth-child(3) {
+  display: none
 }
 
-.vo-flip i:nth-child(1) {
-  transform: translate(9px, -1px) rotate(11deg);
+.vp-card i::after,
+.vp-scroll i::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 9px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 7px 0 currentColor, 0 14px 0 currentColor;
+  opacity: .7
+}
+
+.vp-flip i:nth-child(2) {
+  transform-origin: left center;
+  transform: perspective(70px) rotateY(-28deg)
+}
+
+.vp-scroll {
+  overflow: hidden;
+  border-radius: 6px
+}
+
+.vp-scroll i {
+  inset: auto 8px;
+  height: 22px
+}
+
+.vp-scroll i:nth-child(1) {
+  top: 2px
+}
+
+.vp-scroll i:nth-child(2) {
+  top: 28px
+}
+
+.vp-scroll i:nth-child(3) {
+  top: 54px
+}
+
+.vp-scroll i::after {
+  top: 6px;
+  box-shadow: 0 6px 0 currentColor
+}
+
+.vp-stack i:nth-child(1) {
+  transform: translateY(6px) scale(.84);
   opacity: .45
 }
 
-.vo-flip i:nth-child(2) {
-  transform: translate(5px, 0) rotate(5deg);
-  opacity: .75
+.vp-stack i:nth-child(2) {
+  transform: translateY(3px) scale(.92);
+  opacity: .7
 }
 
-.vo-flip i:nth-child(3) {
-  transform: perspective(60px) rotateY(-24deg);
-  transform-origin: left center
+.vp-stories i:nth-child(n+2) {
+  inset: auto;
+  top: 8px;
+  height: 0;
+  border: 0;
+  border-top: 2px solid currentColor;
+  border-radius: 2px;
+  width: 11px;
+  background: none
+}
+
+.vp-stories i:nth-child(2) {
+  left: 11px
+}
+
+.vp-stories i:nth-child(3) {
+  left: 23px;
+  opacity: .45
+}
+
+.vp-slide i:nth-child(1) {
+  transform: translateX(-9px) scale(.9)
+}
+
+.vp-slide i:nth-child(2) {
+  transform: translateX(13px) scale(.9);
+  opacity: .55
+}
+
+/* chosen or hovered: the picture shows the movement */
+@media (prefers-reduced-motion:no-preference) {
+
+  .vp-tile:is(:hover, :has(input:checked)) .vp-flip i:nth-child(2) {
+    animation: vpFlip 2.2s ease-in-out infinite
+  }
+
+  .vp-tile:is(:hover, :has(input:checked)) .vp-scroll i {
+    animation: vpScroll 2.6s ease-in-out infinite
+  }
+
+  .vp-tile:is(:hover, :has(input:checked)) .vp-stack i:nth-child(3) {
+    animation: vpStack 2.4s ease-in infinite
+  }
+
+  .vp-tile:is(:hover, :has(input:checked)) .vp-stories i:nth-child(3) {
+    animation: vpStory 2s linear infinite
+  }
+
+  .vp-tile:is(:hover, :has(input:checked)) .vp-slide i {
+    animation: vpSlide 2.4s ease-in-out infinite
+  }
+}
+
+@keyframes vpFlip {
+
+  0%,
+  20% {
+    transform: perspective(70px) rotateY(0)
+  }
+
+  60%,
+  100% {
+    transform: perspective(70px) rotateY(-150deg)
+  }
+}
+
+@keyframes vpScroll {
+
+  0%,
+  15% {
+    translate: 0 0
+  }
+
+  60%,
+  100% {
+    translate: 0 -26px
+  }
+}
+
+@keyframes vpStack {
+
+  0%,
+  25% {
+    transform: none;
+    opacity: 1
+  }
+
+  70%,
+  100% {
+    transform: translate(-40px, 6px) rotate(-18deg);
+    opacity: 0
+  }
+}
+
+@keyframes vpStory {
+  from {
+    opacity: .45
+  }
+
+  to {
+    opacity: 1
+  }
+}
+
+@keyframes vpSlide {
+
+  0%,
+  25% {
+    translate: 0 0
+  }
+
+  65%,
+  100% {
+    translate: -22px 0
+  }
+}
+
+/* the countdown and wishes switches, close together */
+.opt-list {
+  display: grid;
+  gap: 0
+}
+
+
+
+.opt-list .more {
+  margin: 0 0 4px 28px
 }
 
 .gal-edit {
@@ -2232,4 +2433,88 @@ label.btn.disabled {
   .wa-list li {
     flex-direction: column
   }
+}
+
+/* ---------- preview: the card, or the whole guest page in a phone ---------- */
+.pv-mode {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  margin-bottom: 10px
+}
+
+.pv-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px/1 var(--ui);
+  padding: 9px 16px;
+  min-height: 36px;
+  border-radius: 999px;
+  cursor: pointer
+}
+
+.pv-mode-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12)
+}
+
+.pv-mode-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px
+}
+
+.pv-guest {
+  display: grid;
+  justify-items: center;
+  gap: 8px
+}
+
+.pv-guest[hidden],
+.preview.collapsed .pv-guest {
+  display: none
+}
+
+.pv-phone {
+  position: relative;
+  overflow: hidden;
+  border-radius: 34px;
+  background: #111;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 14px 40px rgba(0, 0, 0, .22)
+}
+
+.pv-phone iframe {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 390px;
+  height: 800px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  transform-origin: 0 0
+}
+
+.pv-guest-note {
+  text-align: center;
+  max-width: 34ch;
+  margin: 0
+}
+
+.pv-card-only[hidden] {
+  display: none !important
+}
+
+@media (forced-colors:active) {
+  .pv-mode-btn[aria-pressed="true"] {
+    outline: 2px solid Highlight
+  }
+}
+
+.vp-tile {
+  overflow: hidden
 }
