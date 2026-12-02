@@ -558,7 +558,29 @@ export function cleanDetails(d) {
     };
   });
   out.groupEvents = [...new Set((Array.isArray(d.groupEvents) ? d.groupEvents : []).filter((id) => seen.has(id)))];
+  // how guests see it: one card ("card") or pages they flip through ("flip")
+  out.view = d.view in VIEWS ? d.view : "card";
+  // a countdown to the day (on by default for flip pages), and the wishes wall
+  // "1" on, "0" off, "" not chosen yet (then it's on for flip pages): see countdownOn()
+  out.countdown = d.countdown === "1" || d.countdown === true ? "1" : d.countdown === "0" || d.countdown === false ? "0" : "";
+  out.wishes = d.wishes === "1" || d.wishes === true ? "1" : "";
+  // more photos for the Photos page: { path, ar (height ÷ width) }
+  const seenPhotos = new Set();
+  out.gallery = (Array.isArray(d.gallery) ? d.gallery : [])
+    .filter((x) => PHOTO_PATH.test(x?.path ?? "") && !seenPhotos.has(x.path) && seenPhotos.add(x.path))
+    .slice(0, MAX_GALLERY).map((x) => ({ path: x.path, ar: clamp(x.ar, 0.2, 5, 1.25) }));
   return out;
+}
+export const countdownOn = (d) => d.countdown === "1" || (d.countdown === "" && d.view === "flip");
+export const VIEWS = { card: "One card", flip: "Pages to flip through" };
+export const MAX_GALLERY = 12;
+/** When the (first) event starts, as a time: dates are Malaysia and Singapore time (UTC+8), like the calendar links. */
+export function startsAt(d) {
+  const e = mainEvent(d);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) return null;
+  const t = /^\d{2}:\d{2}$/.test(e.start || "") ? e.start : "00:00";
+  const at = new Date(`${e.date}T${t}:00+08:00`);
+  return isNaN(at) ? null : at;
 }
 
 export const MAX_EVENTS = 6;

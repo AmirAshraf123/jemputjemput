@@ -21,7 +21,7 @@ Canva can design a card, but it doesn't help with the hard part of a wedding in 
 | ![Invitation editor with nine templates and a live preview](docs/screenshots/editor.png) | **Design editor**<br>Eight occasions, each with its own wording, and fifteen templates (Songket, Peranakan, Confetti, Festive and more). Sixteen fonts, colour pickers, border patterns, and photos you can place above, below, left or right of the text, or as the background, then drag, zoom and frame. Every part of the card (heading, names, message, date, venue and more) can be dragged into a new order, hidden, and given its own colour and font, with gold, rose-gold or silver foil for the names. **Free design** adds stickers from a hand-drawn library (florals, vines, frames, festive and cultural motifs), your own uploaded artwork and free text boxes that can curve, placed anywhere with snapping guides, layers, pinch-to-resize on phones, and undo. Colour sets can be pulled from your photo, photos can be duotoned or filtered, and petals or sparkles can fall when a guest opens the card. Designs export as a 1080px picture or a print-ready PDF with bleed and crop marks, and can be shared as credited community templates. Add a schedule or extra lines, add a second language (English, Malay, Chinese or Tamil) that guests switch to with a button, with the standard wording and dates translated built-in and a Translate button for the rest, corner ornaments, textured or gradient backgrounds, and square or Stories-shaped cards. A built-in check flags text colours that are hard to read and fixes them in one tap. Save any card as a 1080px picture. On phones the preview stays pinned while you edit. Saved templates can be reused across invitations. Changes save automatically. |
 | ![Guest list with RSVP totals and WhatsApp buttons](docs/screenshots/guests.png) | **Guest list**<br>Add households with seats and family side, send each one a pre-written WhatsApp message with their own link, see totals at a glance, and export to CSV for the caterer. For weddings with more than one event (an akad nikah in the morning and a reception at night, say), choose who's invited to which; each guest answers each event separately, with its own head-count and totals. New replies appear without refreshing. |
 | <img src="docs/screenshots/group-reply.png" alt="Group link reply form asking for name and WhatsApp number" width="260"> | **Group links**<br>One link for a group chat, such as old classmates. Each person enters their name and WhatsApp number and is added to the guest list. Replying again from the same number updates the earlier reply. Replies that match someone already on the list by number or name are flagged as possible duplicates, and a group reply can never overwrite a personal guest's answer. |
-| <img src="docs/screenshots/guest-phone.png" alt="Guest's invitation on a phone with an RSVP form" width="260"> | **Guest page**<br>Each guest can open the card from an envelope, with optional background music, and sees the card with their name on it, Maps and calendar buttons, and an RSVP form limited to the seats they were given. No sign-up needed. |
+| <img src="docs/screenshots/guest-phone.png" alt="Guest's invitation on a phone with an RSVP form" width="260"> | **Guest page**<br>Guests see the invitation as one card, or as pages they flip through like a booklet: the card, details with a countdown, the schedule, photos, the reply form and a wishes wall, with a bar at the bottom to jump between them. Each guest can open the card from an envelope, with optional background music, and sees the card with their name on it, Maps and calendar buttons, and an RSVP form limited to the seats they were given. No sign-up needed. |
 
 ## Tech stack
 
@@ -76,12 +76,13 @@ css/guest.css   the guest page
 css/card.css    the invitation card itself
 js/card.js      templates, fonts and card rendering (shared)
 js/edit.js      editor: loading, saving, design steps, templates, photo, guest list
-js/edit-*.js    editor parts: events, guest events, languages, import, check-in, palette, export
+js/edit-*.js    editor parts: events, guest events, languages, import, check-in, palette, export, guest page, wishes
+js/invite-pages.js  guest page extras: countdown, schedule, photos, wishes, and the flip pages
 js/invite.js    guest page and RSVP
 js/stickers.js  the sticker library (original one-colour SVG drawings)
 js/freedesign.js  free design: selection handles, snapping, pinch, layers
 supabase/schema.sql   tables, security policies, guest functions, storage
-supabase/002_group_links.sql … 007_events.sql   updates for older installs
+supabase/002_group_links.sql … 008_wishes.sql   updates for older installs
 ```
 
 ## Run it yourself

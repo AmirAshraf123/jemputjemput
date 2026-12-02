@@ -182,7 +182,9 @@ h3.sub-h {
    so changes are visible while scrolling through the controls. */
 .pv-bar {
   display: none
-}@media (max-width:880px) {
+}
+
+@media (max-width:880px) {
   .design {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px
@@ -444,7 +446,9 @@ td .tag {
 /* ---------- phones: guest list as cards, compact totals ---------- */
 .stats-line {
   display: none
-}@media (max-width:640px) {
+}
+
+@media (max-width:640px) {
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px
@@ -1576,7 +1580,9 @@ fieldset.closed #tplState {
 
 .start-acts .spacer {
   flex: 1
-}@media (max-width:480px) {
+}
+
+@media (max-width:480px) {
   #startForm {
     min-height: 100%;
     align-content: start
@@ -1613,7 +1619,9 @@ fieldset.closed #tplState {
   width: 18px;
   height: 18px;
   flex: none
-}@media (max-width:880px) {
+}
+
+@media (max-width:880px) {
   .pv-tools {
     position: absolute;
     left: max(16px, env(safe-area-inset-left, 0px));
@@ -1651,6 +1659,7 @@ fieldset.closed #tplState {
 }
 
 @media (forced-colors:active) {
+
   .steps button[aria-selected="true"] .n,
   .ready-i.ok .tick {
     background: Highlight;
@@ -2034,5 +2043,193 @@ fieldset.ev-pick {
 
   .addform .btn {
     order: 1
+  }
+}
+
+/* ---------- Reveal step: guest page ---------- */
+.f-lbl {
+  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: 14px
+}
+
+.view-pick {
+  display: grid;
+  gap: 8px
+}
+
+.view-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer
+}
+
+.view-opt:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft)
+}
+
+.view-opt:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px
+}
+
+.view-opt input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent)
+}
+
+.view-opt>span:last-child {
+  display: grid;
+  gap: 2px
+}
+
+.view-opt small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35
+}
+
+.vo-pic {
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 44px
+}
+
+.vo-pic i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  background: var(--surface)
+}
+
+.vo-card i::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 10px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 6px 0 currentColor, 0 12px 0 currentColor
+}
+
+.vo-flip i:nth-child(1) {
+  transform: translate(9px, -1px) rotate(11deg);
+  opacity: .45
+}
+
+.vo-flip i:nth-child(2) {
+  transform: translate(5px, 0) rotate(5deg);
+  opacity: .75
+}
+
+.vo-flip i:nth-child(3) {
+  transform: perspective(60px) rotateY(-24deg);
+  transform-origin: left center
+}
+
+.gal-edit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px
+}
+
+.gal-edit:empty {
+  display: none
+}
+
+.gal-edit li {
+  display: grid;
+  gap: 6px
+}
+
+.gal-edit img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--sunk)
+}
+
+.gal-tools {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap
+}
+
+.gal-tools .btn {
+  flex: 1;
+  padding-inline: 6px
+}
+
+label.btn.disabled {
+  opacity: .5;
+  pointer-events: none
+}
+
+/* Guests tab: wishes */
+.wish-admin {
+  margin-top: 22px
+}
+
+.wish-admin[hidden] {
+  display: none
+}
+
+.wa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid
+}
+
+.wa-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line)
+}
+
+.wa-list li p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere
+}
+
+.wa-list li.is-hidden {
+  background: var(--sunk);
+  padding-inline: 10px;
+  border-radius: 8px
+}
+
+.wa-list li.is-hidden p {
+  font-style: italic
+}
+
+.wa-tools {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  flex: none
+}
+
+@media (max-width:520px) {
+  .wa-list li {
+    flex-direction: column
   }
 }

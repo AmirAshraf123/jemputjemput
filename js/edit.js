@@ -7,6 +7,8 @@ import { setupImport } from "./edit-import.js";
 import { setupCheckin, clock } from "./edit-checkin.js";
 import { setupExport } from "./edit-export.js";
 import { setupPalette } from "./edit-palette.js";
+import { setupGuestPage, fill as fillGuestPage } from "./edit-guestpage.js";
+import { setupWishes } from "./edit-wishes.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
 import { FALLS, playFall, bloom } from "./effects.js";
 import {
@@ -63,6 +65,8 @@ async function init() {
     setupCheckin({ guests: () => guests, renderGuests });
     setupExport({ inv, phone });
     setupPalette({ inv, applied: () => { fillStyle(); renderTemplates(); queueSave(); } });
+    setupGuestPage({ inv, user, queueSave, shrink, fromHeic });
+    setupWishes({ inv });
     evUI = setupEvents({ inv: () => inv, change: (d) => { inv.details = d; queueSave(); }, refresh: () => { renderSectionList(); gev?.render(); renderGuests(); } });
     gev = setupGuestEvents({ inv: () => inv, guests: () => guests, renderGuests: () => renderGuests(), saveDetails: (patch) => { inv.details = cleanDetails({ ...inv.details, ...patch }); queueSave(); renderGroup(); } });
     $("pageTitle").textContent = `Edit invitation: ${eventTitle(inv.details)}`;
@@ -206,7 +210,7 @@ function setupCustomise() {
   $("sCorners").innerHTML = options(CORNERS); $("sTexture").innerHTML = options(TEXTURES); $("sShape").innerHTML = options(SHAPES);
   $("lang1").innerHTML = options(LANGS); $("opening").innerHTML = options(OPENINGS); $("fall").innerHTML = options(FALLS);
 }
-function fillCustomise() { renderExtras(); renderSectionList(); fillLangs(); fillMusic(); $("bloom").checked = inv.details.bloom === "1"; }
+function fillCustomise() { renderExtras(); renderSectionList(); fillLangs(); fillMusic(); $("bloom").checked = inv.details.bloom === "1"; fillGuestPage(); }
 
 function renderExtras() {
   const list = inv.details.extras;

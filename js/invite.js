@@ -5,6 +5,7 @@
 import { sb, $, toast } from "./sb.js";
 import { playFall, bloom } from "./effects.js";
 import { words } from "./words.js";
+import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, renderWishes, buildBook, relabel, go, flipping } from "./invite-pages.js";
 import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName } from "./card.js";
 
 const params = new URLSearchParams(location.search);
@@ -24,6 +25,10 @@ let mode = "personal";   // "personal": replying as a known guest; "group": fill
 let myEv = [], perEvent = false;   // separate events: the ones this guest is invited to, and whether they answer each one
 
 watchPhotos();
+setupPages({
+  w: (k, ...a) => w(k, ...a), lang: () => lang, inv: () => inv, guest: () => guest, preview,
+  link: () => (mode === "group" && !token ? { kind: "group", token: groupToken } : token ? { kind: "guest", token } : null),
+});
 $("previewNote").hidden = !preview;
 // Opening a different invitation link in the same tab only changes the part after "#", which doesn't reload the page.
 window.addEventListener("hashchange", () => location.reload());
@@ -55,6 +60,7 @@ async function start() {
     else if (noSignal(error) && lastCopy("g." + groupToken)) { data = lastCopy("g." + groupToken); error = null; showOffline(); }
     if (error || !data) return notFound(error, true);
     inv = data.invitation; maxSeats = Math.max(1, data.max_seats || 1); guest = null; mode = "group"; setEvents(data.events);
+    await loadWishes();
     setTitle(); render();
   } else {
     if (!token || !(await loadPersonal(token))) notFound();
@@ -67,6 +73,7 @@ async function loadPersonal(t) {
   else if (noSignal(error) && lastCopy(t)) { data = lastCopy(t); error = null; showOffline(); }
   if (error || !data) return false;
   token = t; inv = data.invitation; guest = data.guest; maxSeats = Math.max(1, guest.seats || 1); mode = "personal"; setEvents(guest.events);
+  await loadWishes();
   setTitle(); render();
   return true;
 }
@@ -121,14 +128,17 @@ function renderCard() {
   const d = cleanDetails(inv.details);
   if (!lang || (lang !== d.lang1 && lang !== d.lang2)) lang = pickLang(d);
   $("langSw").innerHTML = langSwitchHTML(d, lang);
-  $("card").innerHTML = cardHTML(inv, guest?.name, lang, myEv.map((e) => e.id));
+  // flip pages: the schedule has a page of its own, so the cover leaves it out
+  const cd = cleanDetails(inv.details), cover = cd.view === "flip" && cd.extras.some((x) => x.text.trim() || x.time.trim())
+    ? { ...inv, details: { ...inv.details, hidden: [...cd.hidden, "extras"] } } : inv;
+  $("card").innerHTML = cardHTML(cover, guest?.name, lang, myEv.map((e) => e.id));
 }
 $("langSw").addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === lang) return;
   lang = b.dataset.lang;
   try { localStorage.setItem("jemput.lang", lang); } catch { }
   if (draft) readDraft();
-  renderCard(); renderDetails(); renderRsvp(); document.documentElement.lang = lang;
+  renderCard(); renderDetails(); renderRsvp(); renderParts(); relabel(); document.documentElement.lang = lang;
   $("langSw").querySelector(`[data-lang="${lang}"]`)?.focus();
 });
 
@@ -167,7 +177,28 @@ function render() {
   document.documentElement.lang = lang || "en";
   renderDetails();
   renderRsvp();
-  if (!openingDone) { openingDone = true; setupMusic(); setupOpening(); }
+  const has = renderParts();
+  if (!openingDone) {
+    openingDone = true;
+    if (cleanDetails(inv.details).view === "flip") {
+      // pages to flip through: the card, then each part that has something in it
+      buildBook({
+        card: $("card"), details: $("details"), ...(has.schedule ? { schedule: $("schedSec") } : {}),
+        ...(has.photos ? { photos: $("gallery") } : {}), reply: $("rsvp"), ...(has.wishes ? { wishes: $("wishesSec") } : {}),
+      }, { top: [$("offlineNote"), $("previewNote")], foot: document.querySelector(".foot-note") });
+      $("langSw").classList.add("pg-lang");
+      document.body.classList.toggle("has-lang", !!cleanDetails(inv.details).lang2);
+    }
+    setupMusic(); setupOpening();
+  }
+}
+/** The countdown, schedule, photos and wishes. Says which of them have anything to show. */
+function renderParts() {
+  renderCountdown($("details"));
+  const flip = cleanDetails(inv.details).view === "flip";
+  const schedule = flip && renderSchedule($("schedSec"));
+  if (!flip) $("schedSec").hidden = true;
+  return { schedule, photos: renderGallery($("gallery")), wishes: renderWishes($("wishesSec")) };
 }
 
 function renderRsvp() {
@@ -400,6 +431,7 @@ function setupMusic() {
 
 /* ---------- a Reply button that stays at the bottom of the screen until the reply form is in view ---------- */
 function replyButton() {
+  if (cleanDetails(inv.details).view === "flip") return;   // the page bar has its own Reply button
   const pending = mode === "group" || (guest && guest.status === "pending") || !!draft;
   if (!replyBtn) {
     replyBtn = document.createElement("button");

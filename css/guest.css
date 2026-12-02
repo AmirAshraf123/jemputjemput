@@ -226,7 +226,10 @@ body.env-lock {
 .music-btn:focus-visible {
   outline: 3px solid var(--fg);
   outline-offset: 3px
-}@media (prefers-reduced-motion:reduce) {
+}
+
+@media (prefers-reduced-motion:reduce) {
+
   .env-flap,
   .env-paper,
   .env-seal,
@@ -368,4 +371,717 @@ fieldset.ev-q legend .sub {
   display: flex;
   gap: 8px;
   align-items: baseline
+}
+
+/* ---------- countdown, schedule, photos and wishes (both views) ---------- */
+.g-sec {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: grid;
+  gap: 12px
+}
+
+.g-sec[hidden] {
+  display: none
+}
+
+.g-h {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.2
+}
+
+.g-sub {
+  margin: -6px 0 0
+}
+
+.countdown {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  text-align: center
+}
+
+.cd-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px
+}
+
+.cd-cell {
+  display: grid;
+  justify-items: center;
+  min-width: 56px
+}
+
+.cd-cell b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums
+}
+
+.cd-cell small {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .04em
+}
+
+.cd-sep {
+  font-size: 22px;
+  color: var(--muted);
+  padding-top: 4px
+}
+
+.cd-today {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  color: var(--accent)
+}
+
+/* the schedule, as a timeline */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 22px;
+  position: relative;
+  display: grid;
+  gap: 18px
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--line)
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent)
+}
+
+.tl-time {
+  font-weight: 700;
+  color: var(--accent)
+}
+
+.tl-text {
+  font-size: 17px;
+  line-height: 1.4
+}
+
+/* photos */
+.gal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 10px
+}
+
+.gal li {
+  break-inside: avoid;
+  margin-bottom: 10px
+}
+
+.gal-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sunk);
+  cursor: zoom-in
+}
+
+.gal-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  transition: transform .4s ease
+}
+
+.gal-btn:hover img {
+  transform: scale(1.03)
+}
+
+.gal-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px
+}
+
+dialog.gal-view {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
+  color: #fff
+}
+
+dialog.gal-view::backdrop {
+  background: rgba(0, 0, 0, .88)
+}
+
+.gal-view figure {
+  margin: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  grid-template-rows: 1fr auto;
+  padding: 56px 16px 20px;
+  box-sizing: border-box;
+  touch-action: pan-y
+}
+
+.gal-view img {
+  max-width: 100%;
+  max-height: calc(100dvh - 120px);
+  object-fit: contain;
+  border-radius: 8px
+}
+
+.gal-view figcaption {
+  font-size: 14px;
+  padding-top: 10px
+}
+
+.gv-btn {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer
+}
+
+.gv-btn:hover {
+  background: rgba(255, 255, 255, .28)
+}
+
+.gv-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px
+}
+
+.gv-prev {
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%
+}
+
+.gv-next {
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%
+}
+
+.gv-close {
+  right: 12px;
+  top: 12px;
+  font-size: 20px
+}
+
+.gv-btn[hidden] {
+  display: none
+}
+
+/* wishes */
+.wishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunk)
+}
+
+.wishes li {
+  padding: 12px 16px;
+  text-align: center;
+  display: grid;
+  gap: 2px
+}
+
+.wishes li+li {
+  border-top: 1px solid var(--line)
+}
+
+.wishes b {
+  color: var(--accent);
+  font-weight: 600
+}
+
+.wishes p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere
+}
+
+.wish-none {
+  color: var(--muted)
+}
+
+.wish-form {
+  display: grid;
+  gap: 12px
+}
+
+.wish-form .sub {
+  margin: 0
+}
+
+.wish-ok:empty {
+  display: none
+}
+
+.wish-ok {
+  margin: 0;
+  color: var(--yes);
+  font-weight: 600
+}
+
+/* ---------- flip view: the invitation as pages ---------- */
+body.flip {
+  background: var(--pg-back, #3b3a33);
+  overflow: hidden;
+  height: 100dvh
+}
+
+body.flip .wrap {
+  padding: 0
+}
+
+body.flip .gv {
+  max-width: none;
+  display: block;
+  padding: 0
+}
+
+body.flip .foot-note {
+  margin: 18px 0 0;
+  text-align: center
+}
+
+.book {
+  position: relative;
+  width: min(520px, 100vw);
+  height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  padding: 12px 12px 0;
+  box-sizing: border-box;
+  perspective: 2000px
+}
+
+.book .pages {
+  position: relative;
+  height: 100%;
+  touch-action: pan-y
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 26px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .28);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  z-index: 1
+}
+
+.page[hidden] {
+  display: none
+}
+
+.page.under {
+  z-index: 1
+}
+
+.page.turn-out,
+.page.turn-in {
+  z-index: 2
+}
+
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .0), rgba(0, 0, 0, .35));
+  opacity: 0
+}
+
+.page.turn-out {
+  animation: pgOut .62s cubic-bezier(.55, .06, .68, .19) forwards
+}
+
+.page.turn-out::after {
+  animation: pgShade .62s ease-in forwards
+}
+
+.page.turn-in {
+  animation: pgIn .62s cubic-bezier(.22, .61, .36, 1) forwards
+}
+
+.page.turn-in::after {
+  animation: pgShade .62s ease-out reverse forwards
+}
+
+@keyframes pgOut {
+  from {
+    transform: rotateY(0)
+  }
+
+  to {
+    transform: rotateY(-100deg)
+  }
+}
+
+@keyframes pgIn {
+  from {
+    transform: rotateY(-100deg)
+  }
+
+  to {
+    transform: rotateY(0)
+  }
+}
+
+@keyframes pgShade {
+  from {
+    opacity: 0
+  }
+
+  to {
+    opacity: 1
+  }
+}
+
+.page.fade-out {
+  z-index: 2;
+  animation: pgFade .16s linear forwards
+}
+
+@keyframes pgFade {
+  to {
+    opacity: 0
+  }
+}
+
+.pg-inner {
+  padding: 22px 18px 28px;
+  display: grid;
+  gap: 18px;
+  min-height: 100%;
+  box-sizing: border-box;
+  align-content: start
+}
+
+.page[data-pg="card"] .pg-inner {
+  align-content: center
+}
+
+.pg-head {
+  text-align: center;
+  padding-top: 6px
+}
+
+.pg-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--pg-title, var(--accent))
+}
+
+/* a page's title takes focus when the page turns, so screen readers start there; it isn't something to press */
+.page h2:focus,
+.page h2:focus-visible {
+  outline: none
+}
+
+/* inside the pages the panels sit flat on the paper */
+.page .details,
+.page .rsvp,
+.page .g-sec {
+  background: transparent;
+  border: 0;
+  padding: 0
+}
+
+.page .g-sec .g-h {
+  display: none
+}
+
+.page .g-sub {
+  margin: 0;
+  text-align: center
+}
+
+/* things inside a page drift up gently as it opens */
+.page.on .rv,
+.page.on .details>*,
+.page.on .rsvp>*,
+.page.on .wish-form,
+.page.on .countdown {
+  animation: pgRise .5s ease both
+}
+
+.page.on .rv:nth-child(2),
+.page.on .details>:nth-child(2) {
+  animation-delay: .06s
+}
+
+.page.on .rv:nth-child(3),
+.page.on .details>:nth-child(3) {
+  animation-delay: .12s
+}
+
+.page.on .rv:nth-child(n+4) {
+  animation-delay: .18s
+}
+
+@keyframes pgRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px)
+  }
+}
+
+.pg-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px
+}
+
+.pg-hand {
+  display: inline-block;
+  animation: pgNudge 1.8s ease-in-out infinite
+}
+
+@keyframes pgNudge {
+
+  0%,
+  100% {
+    transform: translateX(0)
+  }
+
+  50% {
+    transform: translateX(-10px)
+  }
+}
+
+.pg-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  translate: 0 -50%
+}
+
+.pg-arrow svg {
+  width: 22px;
+  height: 22px
+}
+
+.pg-arrow[hidden] {
+  display: none
+}
+
+.pg-prev {
+  left: 2px
+}
+
+.pg-next {
+  right: 2px
+}
+
+.pg-arrow:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px
+}
+
+/* on phones, pages turn by swiping or with the bar; the side arrows would cover the text */
+@media (max-width:639px) {
+  .pg-arrow {
+    display: none
+  }
+}
+
+@media (min-width:640px) {
+  .pg-prev {
+    left: -52px
+  }
+
+  .pg-next {
+    right: -52px
+  }
+}
+
+/* the bar of pages at the bottom */
+.pg-bar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: min(508px, calc(100vw - 20px));
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25), inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent)
+}
+
+.pg-bar button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  font: 600 11.5px/1.15 var(--ui);
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: background .2s, color .2s
+}
+
+.pg-bar button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.pg-bar svg {
+  width: 24px;
+  height: 24px
+}
+
+.pg-bar button[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft)
+}
+
+.pg-bar button:hover {
+  color: var(--accent)
+}
+
+.pg-bar button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px
+}
+
+/* the language switch floats at the top, and music sits above the bar */
+body.flip .pg-lang {
+  position: fixed;
+  z-index: 15;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  margin: 0
+}
+
+/* with a language switch, the pages start below it */
+body.flip.has-lang .book {
+  margin-top: calc(48px + env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 92px - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+}
+
+body.flip .pg-lang:empty {
+  display: none
+}
+
+
+body.flip .music-btn {
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px))
+}
+
+@media (forced-colors:active) {
+  .pg-bar button[aria-current="page"] {
+    outline: 2px solid Highlight
+  }
+
+  .page {
+    border: 1px solid CanvasText
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .page.on .rv,
+  .page.on .details>*,
+  .page.on .rsvp>*,
+  .page.on .wish-form,
+  .page.on .countdown,
+  .pg-hand {
+    animation: none
+  }
+}
+
+body.flip .pg-lang button {
+  white-space: nowrap
 }

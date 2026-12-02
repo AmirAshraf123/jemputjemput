@@ -2,6 +2,12 @@
    Values are strings, or functions for wording that includes a number or a name. */
 const W = {
   en: {
+    pages: "Pages", pgCard: "Invitation", pgDetails: "Details", pgSchedule: "Schedule", pgPhotos: "Photos", pgReply: "RSVP", pgWishes: "Wishes",
+    next: "Next page", prev: "Previous page", pageOf: (a, b) => `Page ${a} of ${b}`, swipe: "Swipe or use the arrows to turn the page",
+    days: "Days", hours: "Hours", mins: "Minutes", secs: "Seconds", toGo: (n) => (n === 1 ? "1 day to go" : `${n} days to go`), today: "It's today!",
+    countTitle: "Counting down", wishTitle: "Guestbook", wishIntro: "Leave a few kind words for the hosts.",
+    wishMsg: "Your wish", wishSend: "Send wish", wishThanks: "Thank you! Your wish has been added.", wishNone: "No wishes yet. Be the first!",
+    wishErr: "Couldn't send your wish. Please try again.", photoOf: (a, b) => `Photo ${a} of ${b}`, close: "Close", morePhotos: "Tap a photo to see it bigger.",
     evIntro: "Please answer for each event.", evYes: "I'll be there", evNo: "Can't make it", evHow: "How many?",
     errEach: "Please answer for each event.", evGoing: (n) => `${n} coming`, evNot: "Not coming", evSeeYou: "Thank you for replying!",
     offline: "You're offline. This is the invitation as it was when you last opened it. Replying needs a connection.",
@@ -22,6 +28,12 @@ const W = {
     play: "Play music", pause: "Pause music",
   },
   ms: {
+    pages: "Halaman", pgCard: "Jemputan", pgDetails: "Majlis", pgSchedule: "Atur cara", pgPhotos: "Galeri", pgReply: "RSVP", pgWishes: "Ucapan",
+    next: "Halaman seterusnya", prev: "Halaman sebelumnya", pageOf: (a, b) => `Halaman ${a} daripada ${b}`, swipe: "Leret atau tekan anak panah untuk selak halaman",
+    days: "Hari", hours: "Jam", mins: "Minit", secs: "Saat", toGo: (n) => `${n} hari lagi`, today: "Hari ini!",
+    countTitle: "Menghitung hari", wishTitle: "Buku tetamu", wishIntro: "Tinggalkan ucapan untuk tuan rumah.",
+    wishMsg: "Ucapan anda", wishSend: "Hantar ucapan", wishThanks: "Terima kasih! Ucapan anda telah ditambah.", wishNone: "Belum ada ucapan. Jadilah yang pertama!",
+    wishErr: "Ucapan tidak dapat dihantar. Sila cuba lagi.", photoOf: (a, b) => `Gambar ${a} daripada ${b}`, close: "Tutup", morePhotos: "Tekan gambar untuk lihat lebih besar.",
     evIntro: "Sila jawab bagi setiap majlis.", evYes: "Saya hadir", evNo: "Tidak dapat hadir", evHow: "Berapa orang?",
     errEach: "Sila jawab bagi setiap majlis.", evGoing: (n) => `${n} orang hadir`, evNot: "Tidak hadir", evSeeYou: "Terima kasih kerana membalas!",
     offline: "Anda di luar talian. Ini jemputan seperti kali terakhir anda membukanya. Untuk membalas, sambungkan ke internet.",
@@ -42,6 +54,12 @@ const W = {
     play: "Main muzik", pause: "Jeda muzik",
   },
   zh: {
+    pages: "页面", pgCard: "请柬", pgDetails: "详情", pgSchedule: "流程", pgPhotos: "相册", pgReply: "回复", pgWishes: "祝福",
+    next: "下一页", prev: "上一页", pageOf: (a, b) => `第${a}页，共${b}页`, swipe: "滑动或点击箭头翻页",
+    days: "天", hours: "时", mins: "分", secs: "秒", toGo: (n) => `还有${n}天`, today: "就是今天！",
+    countTitle: "倒数", wishTitle: "留言簿", wishIntro: "给主人家留下几句祝福吧。",
+    wishMsg: "您的祝福", wishSend: "送出祝福", wishThanks: "谢谢！您的祝福已送出。", wishNone: "还没有祝福，来做第一位吧！",
+    wishErr: "祝福未能送出，请再试一次。", photoOf: (a, b) => `第${a}张，共${b}张`, close: "关闭", morePhotos: "点击照片查看大图。",
     evIntro: "请逐一回复每个活动。", evYes: "我会出席", evNo: "无法出席", evHow: "几位？",
     errEach: "请逐一回复每个活动。", evGoing: (n) => `${n}位出席`, evNot: "不出席", evSeeYou: "感谢您的回复！",
     offline: "您目前处于离线状态。这是您上次打开时的请柬。回复需要连接网络。",
@@ -62,6 +80,12 @@ const W = {
     play: "播放音乐", pause: "暂停音乐",
   },
   ta: {
+    pages: "பக்கங்கள்", pgCard: "அழைப்பு", pgDetails: "விவரங்கள்", pgSchedule: "நிகழ்ச்சி நிரல்", pgPhotos: "புகைப்படங்கள்", pgReply: "பதில்", pgWishes: "வாழ்த்துகள்",
+    next: "அடுத்த பக்கம்", prev: "முந்தைய பக்கம்", pageOf: (a, b) => `பக்கம் ${a} / ${b}`, swipe: "பக்கத்தைப் புரட்ட ஸ்வைப் செய்யவும் அல்லது அம்புகளைத் தட்டவும்",
+    days: "நாட்கள்", hours: "மணி", mins: "நிமிடம்", secs: "வினாடி", toGo: (n) => `இன்னும் ${n} நாட்கள்`, today: "இன்றுதான்!",
+    countTitle: "நாட்கள் எண்ணிக்கை", wishTitle: "வாழ்த்துப் புத்தகம்", wishIntro: "விருந்தளிப்பவர்களுக்கு சில அன்பான வார்த்தைகளை எழுதுங்கள்.",
+    wishMsg: "உங்கள் வாழ்த்து", wishSend: "வாழ்த்து அனுப்பு", wishThanks: "நன்றி! உங்கள் வாழ்த்து சேர்க்கப்பட்டது.", wishNone: "இன்னும் வாழ்த்துகள் இல்லை. முதலாவதாக இருங்கள்!",
+    wishErr: "வாழ்த்தை அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.", photoOf: (a, b) => `புகைப்படம் ${a} / ${b}`, close: "மூடு", morePhotos: "பெரிதாகப் பார்க்க புகைப்படத்தைத் தட்டவும்.",
     evIntro: "ஒவ்வொரு நிகழ்வுக்கும் பதிலளிக்கவும்.", evYes: "நான் வருவேன்", evNo: "வர இயலாது", evHow: "எத்தனை பேர்?",
     errEach: "ஒவ்வொரு நிகழ்வுக்கும் பதிலளிக்கவும்.", evGoing: (n) => `${n} பேர் வருகிறார்கள்`, evNot: "வரவில்லை", evSeeYou: "பதிலளித்ததற்கு நன்றி!",
     offline: "நீங்கள் இணைப்பில் இல்லை. கடைசியாகத் திறந்தபோது இருந்த அழைப்பு இது. பதிலளிக்க இணைய இணைப்பு தேவை.",

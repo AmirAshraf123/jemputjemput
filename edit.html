@@ -364,6 +364,36 @@
             <fieldset data-open-phone="1">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
+                    aria-controls="sec12"><span class="sec-title">Guest page</span></button></h2>
+              </legend>
+              <div class="sec-body" id="sec12">
+                <div class="view-pick" role="radiogroup" aria-labelledby="viewLbl">
+                  <p class="f-lbl" id="viewLbl">How guests see it</p>
+                  <label class="view-opt"><input type="radio" name="view" value="card"> <span class="vo-pic vo-card"
+                      aria-hidden="true"><i></i></span><span><b>One card</b><small>The card, with the details and reply
+                        form below it</small></span></label>
+                  <label class="view-opt"><input type="radio" name="view" value="flip"> <span class="vo-pic vo-flip"
+                      aria-hidden="true"><i></i><i></i><i></i></span><span><b>Pages to flip</b><small>Like a booklet:
+                        card, details, schedule, photos, reply and wishes</small></span></label>
+                </div>
+                <label class="chk"><input type="checkbox" id="countdownOn"> Countdown to the day</label>
+                <label class="chk"><input type="checkbox" id="wishesOn"> Wishes wall: guests leave a few kind words
+                  <button type="button" class="info" aria-expanded="false" aria-controls="i-wishes"
+                    aria-label="More about the wishes wall">i</button></label>
+                <p class="more" id="i-wishes" hidden>Everyone with a link can read them. You can hide or delete any wish
+                  on the Guests tab.</p>
+                <h3 class="sub-h">Photos page</h3>
+                <ul class="gal-edit" id="galList" aria-label="Photos for the Photos page"></ul>
+                <div><label class="btn sm ghost" for="galFile" id="galBtn">Add photos</label>
+                  <input type="file" id="galFile"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+                </div>
+                <p class="hint" id="galNote">Up to 12. Guests tap one to see it bigger.</p>
+              </div>
+            </fieldset>
+            <fieldset data-open-phone="1">
+              <legend>
+                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
                     aria-controls="sec10"><span class="sec-title">Envelope, music and petals</span></button></h2>
               </legend>
               <div class="sec-body" id="sec10">
@@ -539,6 +569,11 @@
           <tbody id="gBody"></tbody>
         </table>
       </div>
+      <section class="panel wish-admin" id="wishAdmin" aria-labelledby="waTitle" hidden>
+        <h2 class="sec" id="waTitle">Wishes</h2>
+        <p class="hint" id="waNote"></p>
+        <ul class="wa-list" id="waList"></ul>
+      </section>
     </section>
   </main>
   <dialog class="start checkin" id="checkDlg" aria-labelledby="ckTitle">
