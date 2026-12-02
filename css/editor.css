@@ -2518,3 +2518,90 @@ label.btn.disabled {
 .vp-tile {
   overflow: hidden
 }
+
+/* the "Play on preview" button sits on the same line as the dropdown beside it */
+.fx-row {
+  align-items: end
+}
+
+.fx-row .fx-play {
+  min-height: 46px;
+  white-space: nowrap
+}
+
+.bloom-chk {
+  margin-top: 4px
+}
+
+.fx-row {
+  grid-template-columns: minmax(0, 1fr) auto
+}
+
+/* ---------- picture sections ---------- */
+.sec-intro {
+  margin: 0
+}
+
+/* On the pages: one row per page */
+.pg-looks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px
+}
+
+.pg-looks[hidden] {
+  display: none
+}
+
+.pl-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg)
+}
+
+.pl-row:focus-within {
+  border-color: var(--accent)
+}
+
+.pl-thumb {
+  position: relative;
+  width: 64px;
+  height: 92px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  overflow: hidden
+}
+
+.pl-thumb img {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 38px
+}
+
+.pl-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0
+}
+
+.pl-name {
+  font-size: 15px
+}
+
+.pl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.pl-all {
+  justify-self: start;
+  font-size: 13px
+}

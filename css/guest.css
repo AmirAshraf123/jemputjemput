@@ -1346,3 +1346,151 @@ body.lay-scroll .pg-lang {
 body.paged .page[data-pg="card"] #card {
   transform-origin: top center
 }
+
+/* pages with little on them: the title stays at the top and the rest sits in the middle of the page;
+   pages with more on them start at the top and scroll */
+body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner {
+  display: flex;
+  flex-direction: column
+}
+
+body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>:not(.pg-head):not(.foot-note):not(.vh) {
+  margin-block: auto
+}
+
+body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not(.pg-head):not(.foot-note):not(.vh) {
+  flex: none
+}
+
+/* ---------- the slideshow ---------- */
+.slideshow {
+  display: grid;
+  gap: 10px
+}
+
+.slides {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 14px;
+  background: var(--sunk);
+  overscroll-behavior-x: contain
+}
+
+.slides::-webkit-scrollbar {
+  display: none
+}
+
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  border-radius: 0;
+  aspect-ratio: 4/5;
+  max-height: min(58dvh, 520px)
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.ss-ctl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px
+}
+
+.ss-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer
+}
+
+.ss-pause {
+  font-size: 12px;
+  letter-spacing: -2px
+}
+
+.ss-dots {
+  display: flex;
+  gap: 2px;
+  margin-inline: 4px
+}
+
+.ss-dot {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center
+}
+
+.ss-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: width .25s, background .25s
+}
+
+.ss-dot[aria-current="true"]::before {
+  width: 20px;
+  border-radius: 4px;
+  background: var(--accent)
+}
+
+.ss-btn:focus-visible,
+.ss-dot:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px
+}
+
+/* ---------- each page's decoration, in two corners ---------- */
+.page {
+  isolation: isolate
+}
+
+/* tucked into the corners, partly off the page, so they frame the words instead of covering them */
+.pg-deco {
+  position: absolute;
+  z-index: 0;
+  width: min(28%, 120px);
+  height: auto;
+  pointer-events: none;
+  opacity: .85
+}
+
+.pg-deco.tl {
+  top: -22px;
+  left: -22px
+}
+
+.pg-deco.br {
+  bottom: -22px;
+  right: -22px;
+  transform: rotate(180deg)
+}
+
+.pg-inner {
+  position: relative;
+  z-index: 1
+}
+
+body.paged .page {
+  background-color: var(--bg)
+}

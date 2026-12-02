@@ -78,8 +78,17 @@
                   <p class="more" id="i-wishes" hidden>Everyone with a link can read them. You can hide or delete any
                     wish on the Guests tab.</p>
                 </div>
-                <h3 class="sub-h">Photos page</h3>
-                <ul class="gal-edit" id="galList" aria-label="Photos for the Photos page"></ul>
+              </div>
+            </fieldset>
+            <fieldset data-open-phone="1" id="slideBox">
+              <legend>
+                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
+                    aria-controls="sec14"><span class="sec-title">Slideshow</span></button></h2>
+              </legend>
+              <div class="sec-body" id="sec14">
+                <p class="hint sec-intro">More photos, shown one after another on a page of their own. (The picture on
+                  the card itself is under <b>Style → Main picture</b>.)</p>
+                <ul class="gal-edit" id="galList" aria-label="Slideshow photos"></ul>
                 <div><label class="btn sm ghost" for="galFile" id="galBtn">Add photos</label>
                   <input type="file" id="galFile"
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
@@ -94,12 +103,10 @@
               </legend>
               <div class="sec-body" id="sec10">
                 <label class="f">Opening<select id="opening" data-k="opening"></select></label>
-                <div class="row">
+                <div class="row fx-row">
                   <label class="f">Falling from the top<select id="fall" data-k="fall"></select></label>
-                  <div class="f fx-play"><button type="button" class="btn sm ghost" id="fxPlay">Play on preview</button>
-                  </div>
+                  <button type="button" class="btn ghost fx-play" id="fxPlay">Play on preview</button>
                 </div>
-                <label class="chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one</label>
                 <p class="hint">Skipped if a guest's phone is set to reduce motion.</p>
                 <h3 class="sub-h">Background music</h3>
                 <div id="musicNone">
@@ -319,9 +326,10 @@
             <fieldset id="photoBox">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec2"><span class="sec-title">Photo</span></button></h2>
+                    aria-controls="sec2"><span class="sec-title">Main picture</span></button></h2>
               </legend>
               <div class="sec-body" id="sec2">
+                <p class="hint sec-intro">The photo on the card itself.</p>
                 <div class="drop" id="drop">
                   <span id="phPrev"><span class="ph-empty" aria-hidden="true">＋</span></span>
                   <div class="txt">
@@ -389,7 +397,8 @@
             <fieldset id="fdBox" data-open-phone="1">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec11"><span class="sec-title">Stickers, pictures and text</span></button></h2>
+                    aria-controls="sec11"><span class="sec-title">On the card: stickers, pictures and
+                      text</span></button></h2>
                 <small id="fdCount"></small>
               </legend>
               <div class="sec-body" id="sec11">
@@ -417,6 +426,20 @@
                   <ol class="sec-list fd-layers" id="fdLayers"></ol>
                   <p class="vh" id="fdLive" aria-live="polite"></p>
                 </div>
+                <label class="chk bloom-chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one when the
+                  card opens</label>
+              </div>
+            </fieldset>
+            <fieldset id="pagesBox" data-open-phone="1">
+              <legend>
+                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
+                    aria-controls="sec13"><span class="sec-title">On the pages: backgrounds and
+                      decorations</span></button></h2>
+              </legend>
+              <div class="sec-body" id="sec13">
+                <p class="hint sec-intro" id="pgNote">Give each page guests turn to its own background picture and a
+                  decoration in the corners.</p>
+                <ul class="pg-looks" id="pgLooks"></ul>
               </div>
             </fieldset>
             <div class="step-next"><button type="button" class="btn ghost" data-go="style">Back</button><button

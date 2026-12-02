@@ -1,7 +1,8 @@
 // The guest page's extra parts: a countdown, the schedule, a photo gallery and the wishes wall,
 // and the page layouts (flip, slide, stack, stories, scroll), where the invitation becomes pages.
 import { sb, $ } from "./sb.js";
-import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn } from "./card.js";
+import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb } from "./card.js";
+import { stickerImage } from "./stickers.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let ctx = null;
@@ -50,14 +51,48 @@ export function renderSchedule(el) {
 }
 
 /* ---------- photos: a grid, and a viewer to see them bigger ---------- */
+/* ---------- photos: a slideshow that moves on by itself (with a pause button), and a viewer to see them bigger ---------- */
+let showTimer = 0;
 export function renderGallery(el) {
   const d = cleanDetails(ctx.inv().details), list = d.gallery;
+  clearInterval(showTimer);
   el.hidden = !list.length;
   if (!list.length) return false;
-  el.innerHTML = `<h2 class="g-h">${esc(w("pgPhotos"))}</h2><p class="sub g-sub">${esc(w("morePhotos"))}</p>
-    <ul class="gal">${list.map((p, i) => `<li class="rv"><button type="button" class="gal-btn" data-ph="${i}" aria-label="${esc(w("photoOf", i + 1, list.length))}">
-      <img src="${esc(photoUrl(p))}" alt="" loading="lazy" decoding="async" style="aspect-ratio:1/${p.ar.toFixed(3)}"></button></li>`).join("")}</ul>`;
+  const n = list.length;
+  el.innerHTML = `<h2 class="g-h">${esc(w("pgPhotos"))}</h2>
+    <div class="slideshow gal" role="group" aria-roledescription="slideshow" aria-label="${esc(w("pgPhotos"))}">
+      <div class="slides">${list.map((p, i) => `<button type="button" class="slide gal-btn" data-ph="${i}" aria-label="${esc(w("photoOf", i + 1, n))}">
+        <img src="${esc(photoUrl(p))}" alt="" ${i ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>
+      ${n > 1 ? `<div class="ss-ctl">
+        <button type="button" class="ss-btn ss-prev"><span aria-hidden="true">‹</span><span class="vh">${esc(w("prev"))}</span></button>
+        <div class="ss-dots">${list.map((_, i) => `<button type="button" class="ss-dot" data-dot="${i}"${i === 0 ? ' aria-current="true"' : ""}><span class="vh">${esc(w("photoOf", i + 1, n))}</span></button>`).join("")}</div>
+        <button type="button" class="ss-btn ss-next"><span aria-hidden="true">›</span><span class="vh">${esc(w("next"))}</span></button>
+        ${reduceMotion ? "" : `<button type="button" class="ss-btn ss-pause" aria-pressed="false"><span aria-hidden="true">❚❚</span><span class="vh">${esc(w("pause"))}</span></button>`}
+      </div>` : ""}
+    </div>
+    <p class="sub g-sub">${esc(w("morePhotos"))}</p>`;
   el.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => openViewer(+b.dataset.ph, b)));
+  if (n < 2) return true;
+  const track = el.querySelector(".slides"), at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const show = (i) => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  track.addEventListener("scroll", () => {
+    const i = at();
+    el.querySelectorAll("[data-dot]").forEach((b) => (+b.dataset.dot === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  }, { passive: true });
+  el.querySelector(".ss-prev").onclick = () => show(at() - 1);
+  el.querySelector(".ss-next").onclick = () => show(at() + 1);
+  el.querySelectorAll("[data-dot]").forEach((b) => (b.onclick = () => show(+b.dataset.dot)));
+  // moves on every few seconds, only while it can be seen; touching it, or the pause button, stops it
+  let paused = reduceMotion;
+  const pause = el.querySelector(".ss-pause");
+  const setPaused = (p) => { paused = p; if (pause) { pause.setAttribute("aria-pressed", String(p)); pause.querySelector("[aria-hidden]").textContent = p ? "▶" : "❚❚"; pause.querySelector(".vh").textContent = p ? w("play") : w("pause"); } };
+  pause?.addEventListener("click", () => setPaused(!paused));
+  track.addEventListener("pointerdown", () => setPaused(true));
+  track.addEventListener("focusin", () => setPaused(true));   // someone looking closely at a photo
+  showTimer = setInterval(() => {
+    if (paused || document.hidden || !el.offsetParent || el.closest(".page[inert]")) return;
+    show(at() + 1);
+  }, 4500);
   return true;
 }
 function openViewer(i, from) {
@@ -155,7 +190,7 @@ export function renderWishes(el) {
 function swipe(el, onSwipe) {
   let x0 = null, y0 = 0, id = null;
   el.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" || e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.pointerType === "mouse" || e.target.closest("input,textarea,select,[contenteditable],.slides")) return;
     x0 = e.clientX; y0 = e.clientY; id = e.pointerId;
   });
   el.addEventListener("pointerup", (e) => {
@@ -300,9 +335,29 @@ function restack() {
 }
 
 function applyPalette() {
+  applyLooks();
   const p = palette();
   for (const el of [book, document.querySelector(".pg-bar"), $("langSw")]) for (const [k, v] of Object.entries(p)) el?.style.setProperty(k, v);
   document.body.style.setProperty("--pg-back", p["--pg-back"]);
+}
+/** Each page's own background picture and decoration, from the editor's "On the pages" section. */
+function applyLooks() {
+  const d = cleanDetails(ctx.inv().details), bg = cleanStyle(ctx.inv().style).bg;
+  for (const p of pages) {
+    const look = d.pages[p.dataset.pg] || {};
+    p.querySelectorAll(":scope > .pg-deco").forEach((x) => x.remove());
+    if (look.bg) {
+      // the picture shows through a veil of the page's own colour, so the words stay readable
+      const veil = `rgba(${hexRgb(bg)},${(1 - look.show / 100).toFixed(2)})`;
+      p.style.background = `linear-gradient(${veil},${veil}),url("${photoUrl({ path: look.bg })}") center/cover`;
+    } else p.style.background = "";
+    if (look.deco) for (const c of ["tl", "br"]) {
+      const img = document.createElement("img");
+      img.className = "pg-deco " + c; img.alt = ""; img.src = stickerImage(look.deco).replace(/^url\('|'\)$/g, "");   // a CSS url(...) → the picture itself
+      img.setAttribute("aria-hidden", "true");
+      p.prepend(img);
+    }
+  }
 }
 let fullSize = false;
 /** Shrinks the card on the cover so all of it shows without scrolling (unless the guest asked for full size).

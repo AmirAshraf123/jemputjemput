@@ -57,7 +57,9 @@ function startEmbedded() {
   let shape = "";
   const shapeOf = (x) => { const d = cleanDetails(x.details); return JSON.stringify([d.view, d.opening, d.lang2 ? 1 : 0, d.gallery.length > 0, d.wishes, d.extras.some((e) => e.text.trim() || e.time.trim())]); };
   addEventListener("message", (e) => {
-    if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== "jemput:show") return;
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    if (e.data?.type === "jemput:go") { go(e.data.page, { focus: false }); return; }   // the editor is changing that page
+    if (e.data?.type !== "jemput:show") return;
     const m = e.data;
     if (shape && shape !== shapeOf(m.inv)) { location.reload(); return; }
     inv = m.inv;

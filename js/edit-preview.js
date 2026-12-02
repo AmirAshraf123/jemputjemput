@@ -16,7 +16,7 @@ export function setupGuestPreview(c) {
   document.querySelectorAll("[data-pvmode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pvmode, true)));
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || e.source !== $("pvGuestFrame").contentWindow) return;
-    if (e.data?.type === "jemput:ready") { ready = true; send(); }
+    if (e.data?.type === "jemput:ready") { ready = true; send(); turnTo(); }
   });
   new ResizeObserver(fit).observe($("pvGuest"));
   addEventListener("resize", fit);
@@ -39,6 +39,18 @@ export function setMode(m, focus = false) {
   if (focus) document.querySelector(`[data-pvmode="${mode}"]`)?.focus();
 }
 
+/** Shows one page of the guest page (when that page's look is being changed). */
+let pendingPage = "";
+export function goPage(page) {
+  pendingPage = page;
+  if (mode !== "guest") setMode("guest");   // changing a page's look: show the pages
+  if (ready) turnTo();
+}
+function turnTo() {
+  const f = $("pvGuestFrame"), page = pendingPage;
+  if (!page || !f.contentWindow) return;
+  setTimeout(() => f.contentWindow.postMessage({ type: "jemput:go", page }, location.origin), 300);
+}
 /** Sends the latest changes (a moment after typing stops). */
 export function update() {
   if (mode !== "guest" || !ready) return;

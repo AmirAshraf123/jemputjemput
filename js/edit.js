@@ -10,6 +10,7 @@ import { setupPalette } from "./edit-palette.js";
 import { setupGuestPage, fill as fillGuestPage } from "./edit-guestpage.js";
 import { setupWishes, wishList } from "./edit-wishes.js";
 import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview } from "./edit-preview.js";
+import { setupPageLooks, fill as fillPageLooks } from "./edit-pagelooks.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
 import { FALLS, playFall, bloom } from "./effects.js";
 import {
@@ -69,6 +70,7 @@ async function init() {
     setupGuestPage({ inv, user, queueSave, shrink, fromHeic });
     setupWishes({ inv });
     setupGuestPreview({ inv, guestName: () => guests[0]?.name || "Auntie Rosnah & family", wishes: wishList });
+    setupPageLooks({ inv, user, queueSave, shrink, fromHeic });
     evUI = setupEvents({ inv: () => inv, change: (d) => { inv.details = d; queueSave(); }, refresh: () => { renderSectionList(); gev?.render(); renderGuests(); } });
     gev = setupGuestEvents({ inv: () => inv, guests: () => guests, renderGuests: () => renderGuests(), saveDetails: (patch) => { inv.details = cleanDetails({ ...inv.details, ...patch }); queueSave(); renderGroup(); } });
     $("pageTitle").textContent = `Edit invitation: ${eventTitle(inv.details)}`;
@@ -505,7 +507,7 @@ $("occasion").addEventListener("change", (e) => {
   fillForm(); renderGuests(); queueSave();
   toast(`Set up for ${next.label.toLowerCase()}`);
 });
-function renderDesign() { $("designCard").innerHTML = cardHTML(inv, null, curLang()); fitPreview(); renderReadability(); renderTr(); fd?.decorate(); fd?.refresh(); renderReady(); updateGuestPreview(); }
+function renderDesign() { $("designCard").innerHTML = cardHTML(inv, null, curLang()); fitPreview(); renderReadability(); renderTr(); fd?.decorate(); fd?.refresh(); renderReady(); updateGuestPreview(); fillPageLooks(); }
 
 /* ---------- phone preview: pinned, scaled to fit, can be hidden or opened full size ---------- */
 const phone = matchMedia("(max-width: 880px)");

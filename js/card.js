@@ -569,8 +569,21 @@ export function cleanDetails(d) {
   out.gallery = (Array.isArray(d.gallery) ? d.gallery : [])
     .filter((x) => PHOTO_PATH.test(x?.path ?? "") && !seenPhotos.has(x.path) && seenPhotos.add(x.path))
     .slice(0, MAX_GALLERY).map((x) => ({ path: x.path, ar: clamp(x.ar, 0.2, 5, 1.25) }));
+  // each page's own look (layouts with pages): a background picture, how strongly it shows, and a decoration
+  const pg = d.pages && typeof d.pages === "object" ? d.pages : {};
+  out.pages = {};
+  for (const k of PAGE_KEYS) {
+    const x = pg[k]; if (!x || typeof x !== "object") continue;
+    const look = {};
+    if (PHOTO_PATH.test(x.bg ?? "")) { look.bg = x.bg; look.show = clamp(x.show, 10, 60, 30); }
+    if (x.deco in STICKERS) look.deco = x.deco;
+    if (Object.keys(look).length) out.pages[k] = look;
+  }
   return out;
 }
+/** The pages of the layouts with pages, in order. */
+export const PAGE_KEYS = ["card", "details", "schedule", "photos", "reply", "wishes"];
+export const PAGE_NAMES = { card: "Cover (the card)", details: "Details", schedule: "Schedule", photos: "Slideshow", reply: "RSVP", wishes: "Wishes" };
 export const countdownOn = (d) => d.countdown === "1" || (d.countdown === "" && d.view !== "card");
 export const VIEWS = {
   card: "One card", flip: "Flip", scroll: "Scroll", stack: "Stack", stories: "Stories", slide: "Slide",
