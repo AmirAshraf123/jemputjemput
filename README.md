@@ -4,7 +4,7 @@
 
 *Jemput* is Malay for "to invite".
 
-Visitors can design a card on the home page before signing up. New invitations start with a two-screen guided setup, and the editor is split into four steps (**Reveal · Details · Style · Decorate**: first how guests will move through it, then the words, the look and the decorations) with a "ready to send" checklist beside the preview.
+Visitors can design a card on the home page before signing up. New invitations start with a short guided setup (who and when, a look, and how guests move through it). The editor is organised around three jobs, **Make it · Send it · On the day**. Making it takes four steps (**Details · Look · Decorate · Reveal**), each showing the basics first with the extras folded behind "More options", and a bar pinned to the bottom always shows the one next thing to do. A "ready to send" checklist sits beside the preview. On the day brings together the totals, everyone's dietary needs and notes, the wishes, check-in at the door and the CSV download.
 
 **[Live site →](https://jemput2.netlify.app)** · [Set it up yourself](docs/SETUP.md)
 
@@ -66,7 +66,7 @@ flowchart LR
 ```
 index.html      landing page and sign-in
 app.html        dashboard: your invitations
-edit.html       editor: Design and Guests tabs
+edit.html       editor: Make it, Send it and On the day
 invite.html     the page a guest opens
 privacy.html    privacy policy
 css/base.css    shared site styles: colours, header, buttons and forms

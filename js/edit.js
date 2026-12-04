@@ -17,7 +17,8 @@ import { FALLS, playFall, bloom } from "./effects.js";
 import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
   cardHTML, thumbHTML, FOILS, FILTERS, LANGS, TR_FIELDS, translated, langSwitchHTML, photoUrl, watchPhotos, fmtDate, OCCASIONS, occasionOf, inviteLine, initialsFor, ensureFonts,
-  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
+  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
+  VIEWS, VIEW_HELP,
 } from "./card.js";
 
 if (!isConfigured) showSetupNotice();
@@ -29,7 +30,7 @@ const invId = [hashId, new URLSearchParams(location.search).get("id")].find((x) 
 window.addEventListener("hashchange", () => {
   const [id, tab] = location.hash.slice(1).split("/");
   if (UUID.test(id) && id !== invId) location.reload();
-  else if (inv) showTab(tab === "guests" ? "guests" : "design");
+  else if (inv) showTab(TABS.includes(tab) ? tab : "design");
 });
 
 let inv = null;            // { id, template, details, style, photo }
@@ -75,9 +76,9 @@ async function init() {
     evUI = setupEvents({ inv: () => inv, change: (d) => { inv.details = d; queueSave(); }, refresh: () => { renderSectionList(); gev?.render(); renderGuests(); } });
     gev = setupGuestEvents({ inv: () => inv, guests: () => guests, renderGuests: () => renderGuests(), saveDetails: (patch) => { inv.details = cleanDetails({ ...inv.details, ...patch }); queueSave(); renderGroup(); } });
     $("pageTitle").textContent = `Edit invitation: ${eventTitle(inv.details)}`;
-    fillForm(); renderDesign(); resetHistory(); showTab(hashTab === "guests" ? "guests" : "design");
+    fillForm(); renderDesign(); resetHistory(); showTab(TABS.includes(hashTab) ? hashTab : "design");
     let saved = ""; try { saved = localStorage.getItem("jemput.step") || ""; } catch { }
-    showStep(STEPS.includes(saved) && hashTab !== "start" ? saved : "reveal", false);
+    showStep(STEPS.includes(saved) && hashTab !== "start" ? saved : "details", false);
     if (hashTab === "start") openStart();
     loadTemplates(); loadGuests(); subscribeGuests();
   }
@@ -88,17 +89,22 @@ function showProblem(msg) {
   $("notFound").innerHTML = `${esc(msg)} <a href="app.html">Back to your invitations</a>`;
 }
 
-/* ---------- tabs ---------- */
+/* ---------- the three jobs: make it, send it, on the day ---------- */
+const TABS = ["design", "guests", "day"];
 function showTab(name) {
   for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === name));
-  $("v-design").hidden = name !== "design"; $("v-guests").hidden = name !== "guests";
-  history.replaceState(null, "", location.pathname + "#" + inv.id + (name === "guests" ? "/guests" : ""));
-  if (name === "guests") { renderGroup(); renderGuests(); } // keeps WhatsApp messages in step with any name or date changes
+  $("v-design").hidden = name !== "design"; $("v-guests").hidden = name !== "guests"; $("v-day").hidden = name !== "day";
+  history.replaceState(null, "", location.pathname + "#" + inv.id + (name === "design" ? "" : "/" + name));
+  if (name !== "design") { renderGroup(); renderGuests(); } // keeps WhatsApp messages in step with any name or date changes
 }
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && inv) showTab(b.dataset.tab); });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab-go]"); if (!b || !inv) return;
+  showTab(b.dataset.tabGo); window.scrollTo(0, 0); $("main").focus({ preventScroll: true });
+});
 
-/* ---------- design steps: Reveal · Details · Style · Decorate ---------- */
-const STEPS = ["reveal", "details", "style", "decorate"];
+/* ---------- design steps: Details · Look · Decorate · Reveal (the Look step's id is still "style") ---------- */
+const STEPS = ["details", "style", "decorate", "reveal"];
 function showStep(name, focus = true) {
   for (const b of $("steps").querySelectorAll("[data-step]")) {
     const on = b.dataset.step === name;
@@ -110,6 +116,7 @@ function showStep(name, focus = true) {
   if (name === "reveal") previewMode("guest");
   else if (name === "decorate") setTarget(pageTarget());   // shows the card, or the page being decorated
   if (name === "style" && !tplsShown) { tplsShown = true; renderTemplates(); }
+  renderNext();
   try { localStorage.setItem("jemput.step", name); } catch { }
   if (focus) {
     const top = $("steps").getBoundingClientRect().top, pinned = phone.matches ? $("preview").getBoundingClientRect().bottom : 0;
@@ -117,6 +124,38 @@ function showStep(name, focus = true) {
   }
 }
 $("steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) showStep(b.dataset.step); });
+
+/* ---------- basics first: each step folds its extras behind "More options" ---------- */
+const STEP_NAMES = { details: "Details", style: "Look", decorate: "Decorate", reveal: "Reveal" };
+const advKey = (step) => "jemput.more." + step;
+function setAdv(step, open) {
+  const panel = $("step-" + step), b = panel.querySelector(".more-opts"); if (!b) return;
+  panel.classList.toggle("adv-open", open);
+  b.setAttribute("aria-expanded", String(open));
+  b.querySelector(".mo-lbl").textContent = open ? "Fewer options" : "More options";
+  try { localStorage.setItem(advKey(step), open ? "1" : ""); } catch { }
+}
+for (const step of STEPS) {
+  const panel = $("step-" + step), adv = [...panel.querySelectorAll("[data-adv]")]; if (!adv.length) continue;
+  adv.forEach((el, i) => { if (!el.id) el.id = `adv-${step}-${i}`; });
+  const what = adv.map((el) => el.querySelector(".sec-title, .sub-h")?.textContent.trim()).filter(Boolean);
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "more-opts"; b.setAttribute("aria-controls", adv.map((el) => el.id).join(" "));
+  b.innerHTML = `<span class="mo-lbl">More options</span>${what.length ? `<span class="mo-what">${esc(what.join(" · "))}</span>` : ""}`;
+  b.addEventListener("click", () => setAdv(step, b.getAttribute("aria-expanded") !== "true"));
+  // inside the section when all the extras belong to one, otherwise at the end of the step
+  const home = adv[0].closest(".sec-body");
+  if (home && adv.every((el) => home.contains(el))) home.append(b);
+  else panel.insertBefore(b, panel.querySelector(".step-next"));
+  let saved = ""; try { saved = localStorage.getItem(advKey(step)) || ""; } catch { }
+  setAdv(step, saved === "1");
+}
+/** Opens "More options" when something inside it needs to be seen (a checklist jump, a field with a problem). */
+function reveal(el) {
+  const adv = el?.closest("[data-adv]"); if (!adv) return;
+  const step = adv.closest(".step")?.id.replace("step-", ""); if (step && !$("step-" + step).classList.contains("adv-open")) setAdv(step, true);
+}
+document.addEventListener("focusin", (e) => { if (e.target.closest?.(".step")) reveal(e.target); });
 // arrow keys move between the steps, like other tabs
 $("steps").addEventListener("keydown", (e) => {
   const i = STEPS.indexOf(document.activeElement.dataset.step); if (i < 0) return;
@@ -203,6 +242,15 @@ function fillStyle() {
   const out = (id, t) => { if ($(id)) $(id).textContent = t; };
   out("oHeadSpacing", s.headSpacing ? (s.headSpacing / 100).toFixed(2) + " em" : "none");
   $("bg2Wrap").hidden = s.texture !== "gradient";
+  $("agedWrap").hidden = s.texture !== "aged";
+  out("oAged", s.aged + "%");
+  // corners: which ones, how big, how far in
+  $("cornerOpts").hidden = s.corners === "none";
+  const setName = Object.entries(CORNER_SETS).find(([, v]) => v.length === s.cornerAt.length && v.every((c) => s.cornerAt.includes(c)))?.[0];
+  $("cornerSets").querySelectorAll("[data-cset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cset === setName)));
+  $("cornerGrid").querySelectorAll("[data-corner]").forEach((b) => b.setAttribute("aria-pressed", String(s.cornerAt.includes(b.dataset.corner))));
+  out("oCornerSize", s.cornerSize + "%");
+  out("oCornerInset", s.cornerInset < 0 ? "past the edge" : s.cornerInset + "%");
   document.querySelectorAll('#finGrid input[name="finish"]').forEach((r) => (r.checked = r.value === s.finish));
   $("finHelp").textContent = FINISH_HELP[s.finish];
   // the sticker packs show how stickers will look with this finish
@@ -220,6 +268,18 @@ function fillForm() {
 const options = (obj) => Object.entries(obj).map(([k, v]) => `<option value="${k}">${esc(v.label || v)}</option>`).join("");
 function setupCustomise() {
   $("sCorners").innerHTML = options(CORNERS); $("sTexture").innerHTML = options(TEXTURES); $("sShape").innerHTML = options(SHAPES);
+  // which corners have the ornament: quick sets, or each corner on its own
+  const SET_NAMES = { all: "All four", top: "Top", bottom: "Bottom", left: "Left", right: "Right", diagonal: "Top left and bottom right", other: "Top right and bottom left" };
+  $("cornerSets").innerHTML = Object.keys(CORNER_SETS).map((k) => `<button type="button" class="chip" data-cset="${k}" aria-pressed="false">${SET_NAMES[k]}</button>`).join("");
+  const SPOT_NAMES = { tl: "Top left", tr: "Top right", bl: "Bottom left", br: "Bottom right" };
+  $("cornerGrid").innerHTML = CORNER_SPOTS.map((c) => `<button type="button" class="corner-btn ${c}" data-corner="${c}" aria-pressed="true" aria-label="${SPOT_NAMES[c]} corner"><span aria-hidden="true"></span></button>`).join("");
+  const setCorners = (list) => { inv.style = cleanStyle({ ...inv.style, cornerAt: list }, inv.style); fillStyle(); renderTemplates(); queueSave(); };
+  $("cornerSets").addEventListener("click", (e) => { const b = e.target.closest("[data-cset]"); if (b) setCorners([...CORNER_SETS[b.dataset.cset]]); });
+  $("cornerGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-corner]"); if (!b) return;
+    const at = inv.style.cornerAt, c = b.dataset.corner;
+    setCorners(at.includes(c) ? at.filter((x) => x !== c) : [...at, c]);
+  });
   // finish: three tiles, each showing the same rose drawn that way
   $("finGrid").innerHTML = Object.entries(FINISHES).map(([k, name]) => `<label class="fin-tile fin-${k}" style="--fin-line:#22201c">
       <input type="radio" name="finish" value="${k}" class="vh-input"><span class="fin-pic fd-st" aria-hidden="true">${stickerSVG("rose", "#000", true)}</span><span>${esc(name)}</span></label>`).join("") + FINISH_DEFS;
@@ -859,6 +919,13 @@ $("grpNew").addEventListener("click", async () => {
 /* ---------- guests ---------- */
 const guestLink = (g) => new URL("invite.html", location.href).href + "#" + g.token;
 function waNumber(p) { let d = String(p || "").replace(/\D/g, ""); if (d.length === 8) d = "65" + d; return d; }
+/** On the day: everyone coming who has a dietary need or left a note, for the caterer and the hosts. */
+function renderNotes() {
+  const list = guests.filter((g) => g.status === "yes" && (g.dietary.trim() || g.note.trim()));
+  $("dnNote").textContent = list.length ? `${list.length} ${list.length === 1 ? "household has" : "households have"} something to tell you.` : "Nothing yet. Dietary needs and notes appear here as guests reply.";
+  $("dnList").innerHTML = list.map((g) => `<li><b>${esc(g.name)}</b> <span class="sub">${g.coming} coming</span>
+    ${g.dietary.trim() ? `<p><span class="tag">Dietary</span> ${esc(g.dietary)}</p>` : ""}${g.note.trim() ? `<p><span class="tag">Note</span> ${esc(g.note)}</p>` : ""}</li>`).join("");
+}
 function inviteText(g) {
   const d = inv.details, mine = invitedOf(d, g).filter((e) => e.date).sort((a, b) => a.date.localeCompare(b.date));
   const when = fmtDate(mine[0]?.date || mainEvent(d).date), by = fmtDate(d.rsvpBy);
@@ -889,7 +956,7 @@ function renderStats() {
   ].map(([c, n, l]) => `<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join("");
 }
 function renderGuests() {
-  renderStats(); gev?.renderStats();
+  renderStats(); gev?.renderStats(); renderNotes();
   const dups = guests.filter((g) => g.dup_reason);
   $("dupChip").hidden = !dups.length;
   $("dupChip").textContent = `Possible duplicates (${dups.length})`;
@@ -1118,23 +1185,55 @@ function renderReady() {
   const html = `<span class="ready-h">${done ? "Ready to send" : "Before you send"}</span>` + items.map((x) =>
     `<button type="button" class="ready-i${x.ok ? " ok" : ""}" data-ready="${x.go}"><span class="tick" aria-hidden="true">${x.ok ? "✓" : ""}</span>${esc(x.label)}<span class="vh">${x.ok ? ", done" : ", not done yet"}</span></button>`).join("");
   $("ready").innerHTML = html; $("readyM").innerHTML = html;
+  renderNext();
 }
 for (const id of ["ready", "readyM"]) $(id).addEventListener("click", (e) => {
   const b = e.target.closest("[data-ready]"); if (!b) return;
   if (b.dataset.ready === "guests") { showTab("guests"); window.scrollTo(0, 0); $("gName").focus(); return; }
   showStep("details");
-  const f = $(b.dataset.ready); const fs = f.closest("fieldset"); if (fs?.classList.contains("closed")) fs.querySelector(".sec-toggle").click();
-  f.focus(); f.scrollIntoView({ block: "center", behavior: "smooth" });
+  goField(b.dataset.ready);
 });
+function goField(id) {
+  showStep("details", false);
+  const f = $(id); reveal(f);
+  const fs = f.closest("fieldset"); if (fs?.classList.contains("closed")) fs.querySelector(".sec-toggle").click();
+  f.focus(); f.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/* ---------- one clear next action, pinned to the bottom of the screen ---------- */
+const TODO = { name1: "Add the names", evName0: "Name, date and place each event", date: "Add the date", venue: "Add the venue" };
+let nextAct = null;
+function renderNext() {
+  if (!inv || !$("nextBar")) return;
+  const d = inv.details, occ = occasionOf(d);
+  const missing = [
+    [!(d.name1.trim() && (!occ.two || d.name2.trim())), "name1", occ.two ? "Add both names" : "Add the name"],
+    ...(eventsOf(d).length ? [[!eventsOf(d).every((e) => e.date && e.name.trim() && e.venue.trim()), "evName0", TODO.evName0]]
+      : [[!d.date, "date", TODO.date], [!d.venue.trim(), "venue", TODO.venue]]),
+  ].find((x) => x[0]);
+  const cur = STEPS.find((x) => !$("step-" + x).hidden) || "details", after = STEPS[STEPS.indexOf(cur) + 1];
+  if (missing) nextAct = { txt: "Still to do", btn: missing[2], run: () => goField(missing[1]) };
+  else if (after) nextAct = { txt: `${STEP_NAMES[cur]} done`, btn: `Next: ${STEP_NAMES[after]}`, run: () => { showStep(after); $("st-" + after).focus(); } };
+  else if (!guests.length) nextAct = { txt: "Your card is ready", btn: "Next: Add your guests", run: () => { showTab("guests"); window.scrollTo(0, 0); $("gName").focus(); } };
+  else nextAct = { txt: `${guests.length} ${guests.length === 1 ? "guest" : "guests"} added`, btn: "Next: Send it", run: () => { showTab("guests"); window.scrollTo(0, 0); $("main").focus({ preventScroll: true }); } };
+  $("nbTxt").textContent = nextAct.txt; $("nbBtn").textContent = nextAct.btn + " →";
+}
+$("nbBtn").addEventListener("click", () => nextAct?.run());
 
 /* ---------- guided start for a new invitation: who and when, then a look ---------- */
-let startTpl = null;
+let startTpl = null, startView = "flip";
+const START_PAGES = ["A", "B", "C"];
 function openStart() {
   const d = inv.details, occ = occasionOf(d);
   $("sl1").textContent = occ.l1; $("sl2").textContent = occ.l2;
   $("sName1").placeholder = occ.two ? "e.g. Hakim" : occ.ph1; $("sName2").placeholder = occ.two ? "e.g. Nadia" : (occ.ex2 || "");
   $("sName1").value = d.name1; $("sName2").value = d.name2; $("sDate").value = d.date; $("sStart").value = d.start; $("sVenue").value = d.venue;
-  startTpl = inv.template;
+  startTpl = inv.template; startView = inv.details.view || "flip";
+  $("sViews").innerHTML = Object.entries(VIEWS).map(([k, name]) => `<label class="vp-tile">
+      <input type="radio" name="sView" value="${k}" class="vh-input"${k === startView ? " checked" : ""}>
+      <span class="vp-pic vp-${k}" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="vp-name">${esc(name)}</span></label>`).join("");
+  $("sViewHelp").textContent = VIEW_HELP[startView];
   // the occasion's own template first, then the rest
   const order = [presetById(occ.template), ...PRESETS.filter((p) => p.id !== occ.template)].filter(Boolean);
   $("sTpls").innerHTML = order.map((p) => `<button type="button" class="tpl" role="radio" data-st="${p.id}" aria-checked="${p.id === startTpl}" tabindex="${p.id === startTpl ? 0 : -1}">${thumbHTML(p.style, p.name, initialsFor(d))}</button>`).join("");
@@ -1143,14 +1242,16 @@ function openStart() {
   $("sName1").focus();
 }
 function startPage(pg) {
-  $("startA").hidden = pg !== "A"; $("startB").hidden = pg !== "B";
-  $("startBack").hidden = pg === "A";
-  $("startNext").textContent = pg === "A" ? "Next" : "Start designing";
-  $("startStep").textContent = pg === "A" ? "Step 2 of 3" : "Step 3 of 3";
-  $("startDlg").setAttribute("aria-labelledby", pg === "A" ? "startTitle" : "startTitleB");
+  for (const x of START_PAGES) $("start" + x).hidden = x !== pg;
+  const n = START_PAGES.indexOf(pg);
+  $("startBack").hidden = n === 0;
+  $("startNext").textContent = n === START_PAGES.length - 1 ? "Start designing" : "Next";
+  $("startStep").textContent = `Step ${n + 2} of ${START_PAGES.length + 1}`;
+  $("startDlg").setAttribute("aria-labelledby", { A: "startTitle", B: "startTitleB", C: "startTitleC" }[pg]);
 }
+const startOn = () => START_PAGES.find((x) => !$("start" + x).hidden);
 function applyStart() {
-  inv.details = cleanDetails({ ...inv.details, name1: $("sName1").value.trim(), name2: $("sName2").value.trim(), date: $("sDate").value, start: $("sStart").value, venue: $("sVenue").value.trim() });
+  inv.details = cleanDetails({ ...inv.details, name1: $("sName1").value.trim(), name2: $("sName2").value.trim(), date: $("sDate").value, start: $("sStart").value, venue: $("sVenue").value.trim(), view: startView });
   if (startTpl && startTpl !== inv.template) chooseTemplate(startTpl);
   fillForm(); queueSave();
 }
@@ -1161,11 +1262,17 @@ function closeStart() {
 }
 $("startForm").addEventListener("submit", (e) => {   // Next button, or Enter in a field
   e.preventDefault();
-  if (!$("startA").hidden) { startPage("B"); $("sTpls").querySelector('[aria-checked="true"]')?.focus(); return; }
+  const on = startOn();
+  if (on === "A") { startPage("B"); $("sTpls").querySelector('[aria-checked="true"]')?.focus(); return; }
+  if (on === "B") { startPage("C"); $("sViews").querySelector("input:checked")?.focus(); return; }
   applyStart(); closeStart();
   toast("Your card is ready to make your own.");
 });
-$("startBack").addEventListener("click", () => { startPage("A"); $("sName1").focus(); });
+$("startBack").addEventListener("click", () => {
+  const to = START_PAGES[START_PAGES.indexOf(startOn()) - 1] || "A"; startPage(to);
+  if (to === "A") $("sName1").focus(); else $("sTpls").querySelector('[aria-checked="true"]')?.focus();
+});
+$("sViews").addEventListener("change", (e) => { startView = e.target.value; $("sViewHelp").textContent = VIEW_HELP[startView]; });
 $("startSkip").addEventListener("click", () => { applyStart(); closeStart(); });
 $("startDlg").addEventListener("cancel", () => history.replaceState(null, "", location.pathname + "#" + inv.id));
 $("sTpls").addEventListener("click", (e) => {

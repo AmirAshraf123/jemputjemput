@@ -14,7 +14,7 @@ All file paths below are relative to the top of the project folder.
 |---|---|
 | `index.html` | Home page and sign-in |
 | `app.html` | "Your invitations" dashboard |
-| `edit.html` | The editor: Design tab and Guests tab |
+| `edit.html` | The editor: Make it (design), Send it (guests) and On the day (replies, wishes, check-in) |
 | `invite.html` | What a guest sees when they open their link |
 | `js/config.js` | **You must edit this**: your Supabase details |
 | `js/site.js` | Your contact email for the privacy policy |
@@ -75,7 +75,7 @@ The pages use JavaScript modules, so they need to be served rather than opened b
 
 Then tell Supabase it's allowed to send sign-in links back to your computer: **Authentication → URL Configuration → Redirect URLs** → add `http://localhost:3000/**` (or Live Server's address, usually `http://127.0.0.1:5500/**`).
 
-Sign in with your email, create an invitation, add yourself as a guest, and open your own link from the Guests tab to test a reply.
+Sign in with your email, create an invitation, add yourself as a guest, and open your own link from the **Send it** tab to test a reply.
 
 ### 5. Put it online
 The easiest way is **Netlify Drop**: go to [app.netlify.com/drop](https://app.netlify.com/drop) and drag this whole folder onto the page. You'll get an address like `https://jemput-abc123.netlify.app`. Vercel, Cloudflare Pages and GitHub Pages work too, since it's just static files.
@@ -184,9 +184,9 @@ Guest links and WhatsApp messages use whatever address the site is opened from, 
 - **Each guest** gets a random 32-character code in their link (`invite.html#…`, after the `#` so no server can strip it). That code is the only way to open their invitation, and it only lets them see that one card and change their own reply. They can never see the guest list.
 - **Replies** go through `submit_rsvp`, which checks the answer and caps the head-count at the seats you gave them.
 - **Photos** are resized in the browser before upload, stored in a folder for each user, and readable by anyone with the link so guests can see them.
-- **The Guests tab updates live.** When someone replies, it appears without refreshing.
+- **Send it and On the day update live.** When someone replies, it appears without refreshing.
 - **Group links are limited** to 8 replies per 10 minutes from one connection and 60 per 10 minutes overall, which stops a forwarded link being flooded. The reply form also has a hidden box that only robots fill in.
-- **Check-in on the day:** guests who said yes see an entry pass (a QR code of their own link). On the Guests tab, **Check-in** scans passes with the phone camera, or finds guests by name.
+- **Check-in on the day:** guests who said yes see an entry pass (a QR code of their own link). On the **On the day** tab, **Check guests in** scans passes with the phone camera, or finds guests by name.
 - **Shared templates** leave the community list after three different people report them.
 
 ## Adding a sticker

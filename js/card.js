@@ -251,7 +251,10 @@ export const FINISH_HELP = {
   realistic: "Soft shading and gentle shadows.",
   ultra: "Light catches the stickers, the paper has grain, and the card lifts off the page.",
 };
-export const TEXTURES = { none: "Plain", paper: "Paper grain", linen: "Linen", dots: "Soft dots", gradient: "Gradient" };
+export const TEXTURES = { none: "Plain", paper: "Paper grain", linen: "Linen", dots: "Soft dots", gradient: "Gradient", aged: "Old map (aged and stained)" };
+export const CORNER_SPOTS = ["tl", "tr", "bl", "br"];
+/** Quick choices for which corners have the ornament. */
+export const CORNER_SETS = { all: ["tl", "tr", "bl", "br"], top: ["tl", "tr"], bottom: ["bl", "br"], left: ["tl", "bl"], right: ["tr", "br"], diagonal: ["tl", "br"], other: ["tr", "bl"] };
 export const SHAPES = { portrait: "Portrait (fits the text)", square: "Square: Instagram post", story: "Tall: Stories and Status" };
 
 /** Returns a safe, complete style. Anything missing or invalid falls back. */
@@ -290,6 +293,12 @@ export function cleanStyle(s, fallback = PRESETS[0].style) {
     headItalic: typeof s.headItalic === "boolean" ? s.headItalic : !!f.headItalic,
     headSpacing: clamp(s.headSpacing, 0, 40, f.headSpacing ?? 22),
     corners: s.corners in CORNERS ? s.corners : (f.corners in CORNERS ? f.corners : "none"),
+    // which corners have the ornament, how big it is (% of the card's width) and how far in from the edge (negative: off the edge)
+    cornerAt: Array.isArray(s.cornerAt) ? CORNER_SPOTS.filter((c) => s.cornerAt.includes(c)) : Array.isArray(f.cornerAt) ? CORNER_SPOTS.filter((c) => f.cornerAt.includes(c)) : [...CORNER_SPOTS],
+    cornerSize: clamp(s.cornerSize ?? f.cornerSize, 8, 34, 15),
+    cornerInset: clamp(s.cornerInset ?? f.cornerInset, -4, 14, 3.5),
+    // the old-map texture: how worn it looks
+    aged: clamp(s.aged ?? f.aged, 20, 100, 60),
     texture: s.texture in TEXTURES ? s.texture : (f.texture in TEXTURES ? f.texture : "none"),
     finish: s.finish in FINISHES ? s.finish : (f.finish in FINISHES ? f.finish : "realistic"),
     bg2: HEX.test(s.bg2) ? s.bg2 : (HEX.test(f.bg2) ? f.bg2 : mix(col("bg"), col("accent"), 0.18)),
@@ -473,6 +482,14 @@ function textureCSS(s) {
     case "linen": return `repeating-linear-gradient(0deg,rgba(${ink},.04) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(${ink},.04) 0 1px,transparent 1px 4px)`;
     case "dots": return `radial-gradient(rgba(${acc},.14) 1.6px,transparent 2px) 0 0/16px 16px`;
     case "gradient": return `linear-gradient(165deg,${s.bg} 0%,${s.bg2} 100%)`;
+    // an old map: fine grain, faint water stains, a coffee ring, and edges darkened by age (stronger as `aged` goes up)
+    case "aged": {
+      const k = s.aged / 100, enc = (svg) => `url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}')`;
+      const grain = enc(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .2  0 0 0 0 .08  0 0 0 ${(0.55 * k).toFixed(2)} 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>`);
+      const stains = enc(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><filter id="s"><feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .12  0 0 0 ${(1.6 * k).toFixed(2)} -.62"/></filter><rect width="100%" height="100%" filter="url(#s)"/></svg>`);
+      const brown = (a) => `rgba(96,62,24,${(a * k).toFixed(3)})`;
+      return `${grain} 0 0/180px 180px,${stains} center/100% 100%,radial-gradient(circle at 80% 18%,transparent 0 8.2%,${brown(0.16)} 8.6%,transparent 10%),radial-gradient(circle at 16% 82%,${brown(0.08)} 0 4%,transparent 7%),radial-gradient(ellipse at center,transparent 52%,${brown(0.28)} 88%,${brown(0.5)} 100%)`;
+    }
     default: return "linear-gradient(transparent,transparent)";
   }
 }
@@ -508,9 +525,11 @@ const CORNER_SVG = {
   ketupat: `<g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M17 3L31 17L17 31L3 17Z"/><path d="M10 10L24 24M24 10L10 24" opacity=".7"/><path d="M17 8L26 17L17 26L8 17Z" opacity=".7"/><path d="M31 17H58M17 31V58" opacity=".6"/></g><g fill="currentColor"><circle cx="44" cy="17" r="1.6"/><circle cx="17" cy="44" r="1.6"/></g>`,
   mandala: `<g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 15A12 12 0 0 0 15 3"/><path d="M3 25A22 22 0 0 0 25 3" opacity=".8"/><path d="M3 35A32 32 0 0 0 35 3" opacity=".6"/></g><g fill="currentColor">${[10, 25, 40, 55, 70, 80].map((a) => { const r = 42, x = 3 + r * Math.cos((a * Math.PI) / 180), y = 3 + r * Math.sin((a * Math.PI) / 180); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7"/>`; }).join("")}</g>`,
 };
-function cornersHTML(name) {
-  if (!CORNER_SVG[name]) return "";
-  return `<div class="c-corners" aria-hidden="true">${["tl", "tr", "bl", "br"].map((c) => `<svg class="cn ${c}" viewBox="0 0 64 64">${CORNER_SVG[name]}</svg>`).join("")}</div>`;
+function cornersHTML(s) {
+  if (!CORNER_SVG[s.corners] || !s.cornerAt.length) return "";
+  // sized and placed in proportion to the card, so they look the same on a phone and in a saved picture
+  const pos = { tl: "top:I;left:I", tr: "top:I;right:I", bl: "bottom:I;left:I", br: "bottom:I;right:I" };
+  return `<div class="c-corners" aria-hidden="true">${s.cornerAt.map((c) => `<svg class="cn ${c}" viewBox="0 0 64 64" style="width:${s.cornerSize}cqw;max-width:none;min-width:0;${pos[c].replaceAll("I", s.cornerInset + "cqw")}">${CORNER_SVG[s.corners]}</svg>`).join("")}</div>`;
 }
 
 /* ---------- photo ---------- */
@@ -754,8 +773,8 @@ export function cardHTML(inv, guestName, lang, onlyEvents) {
   else body = photo + content;
   // Chinese and Tamil letters aren't in the card's fonts, so add a matching font after them (Latin letters keep the template's font)
   const sf = LANGS[L].font ? `;--nf:${FONTS[s.nameFont][1].replace(/(serif|cursive|sans-serif)$/, LANGS[L].font + ",$1")};--bf:${FONTS[s.bodyFont][1].replace(/(serif|cursive|sans-serif)$/, LANGS[L].font + ",$1")}` : "";
-  return `<div class="card fin-${s.finish}" lang="${L}" style="${frameCSS(s)};--r:${s.radius}px;--fin-line:${finishLine(s)}">${s.finish === "ultra" ? FINISH_DEFS : ""}<div class="card-inner${s.line ? " lined" : ""}${bg ? " has-bg" : ""} shape-${s.shape}" style="${innerVars(s, LANGS[L].font)}${veil}${sf}">
-    ${bg}${cornersHTML(s.corners)}${body}${layersHTML(s, LANGS[L].font)}
+  return `<div class="card fin-${s.finish}" lang="${L}" style="${frameCSS(s)};--r:${s.radius}px;--fin-line:${finishLine(s)}">${s.finish === "ultra" ? FINISH_DEFS : ""}<div class="card-inner${s.line ? " lined" : ""}${bg ? " has-bg" : ""} shape-${s.shape} tx-${s.texture}" style="--aged:${(s.aged / 100).toFixed(2)};${innerVars(s, LANGS[L].font)}${veil}${sf}">
+    ${bg}${cornersHTML(s)}${body}${layersHTML(s, LANGS[L].font)}
   </div></div>`;
 }
 

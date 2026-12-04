@@ -2806,3 +2806,307 @@ label.btn.disabled {
   width: 100%;
   height: 100%
 }
+
+/* Style step: which corners have the ornament */
+.corner-opts {
+  display: grid;
+  gap: 8px
+}
+
+.corner-opts[hidden] {
+  display: none
+}
+
+.corner-opts .f-lbl {
+  margin: 0
+}
+
+.corner-pick {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap
+}
+
+.corner-pick .chips {
+  flex: 1 1 220px
+}
+
+/* a little card with a button in each corner */
+.corner-grid {
+  position: relative;
+  flex: none;
+  width: 76px;
+  height: 96px;
+  border: 1.5px solid var(--ctl-line);
+  border-radius: 8px;
+  background: var(--surface)
+}
+
+.corner-btn {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center
+}
+
+.corner-btn span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--muted);
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 3px 0 0 0;
+  opacity: .5
+}
+
+.corner-btn[aria-pressed="true"] span {
+  border-color: var(--accent);
+  opacity: 1;
+  border-width: 3px
+}
+
+.corner-btn.tl {
+  top: -2px;
+  left: -2px
+}
+
+.corner-btn.tr {
+  top: -2px;
+  right: -2px
+}
+
+.corner-btn.tr span {
+  transform: scaleX(-1)
+}
+
+.corner-btn.bl {
+  bottom: -2px;
+  left: -2px
+}
+
+.corner-btn.bl span {
+  transform: scaleY(-1)
+}
+
+.corner-btn.br {
+  bottom: -2px;
+  right: -2px
+}
+
+.corner-btn.br span {
+  transform: scale(-1, -1)
+}
+
+.corner-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px
+}
+
+@media (forced-colors:active) {
+  .corner-btn[aria-pressed="true"] span {
+    border-color: Highlight
+  }
+}
+
+/* ---------- three jobs: Make it · Send it · On the day ---------- */
+nav.tabs .tab-n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--fg);
+  font-size: 12px;
+  vertical-align: 1px
+}
+
+nav.tabs button[aria-selected="true"] .tab-n {
+  background: var(--accent);
+  color: var(--accent-ink)
+}
+
+@media (max-width:640px) {
+  body.editor nav.tabs button {
+    font-size: 15px;
+    padding: 6px 4px;
+    white-space: nowrap
+  }
+
+  body.editor nav.tabs .tab-n {
+    display: none
+  }
+
+  body.editor nav.tabs button[aria-selected="true"] .tab-n {
+    background: var(--accent-ink);
+    color: var(--accent)
+  }
+}
+
+.view-h {
+  font: 600 26px/1.2 var(--display);
+  margin: 6px 0 4px
+}
+
+.view-intro {
+  color: var(--muted);
+  margin: 0 0 16px;
+  max-width: 60ch
+}
+
+.day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px
+}
+
+.day-notes {
+  margin-top: 18px
+}
+
+.dn-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px
+}
+
+.dn-list li {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  background: var(--surface)
+}
+
+.dn-list .sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: 6px
+}
+
+.dn-list p {
+  margin: 6px 0 0
+}
+
+.dn-list .tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  margin-right: 6px
+}
+
+/* ---------- basics first: extras fold away behind "More options" ---------- */
+.step:not(.adv-open) [data-adv] {
+  display: none !important
+}
+
+.more-opts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin: 4px 0 14px;
+  padding: 12px 16px 12px 40px;
+  min-height: 48px;
+  position: relative;
+  border: 1px dashed var(--ctl-line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg);
+  font: 600 15px var(--ui);
+  text-align: left;
+  cursor: pointer
+}
+
+.more-opts::before {
+  content: "+";
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--accent)
+}
+
+.more-opts[aria-expanded="true"]::before {
+  content: "−"
+}
+
+.more-opts:hover {
+  background: var(--sunk)
+}
+
+.more-opts .mo-what {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted)
+}
+
+.more-opts[aria-expanded="true"] .mo-what {
+  display: none
+}
+
+.adv-block {
+  display: block
+}
+
+/* ---------- one clear next action ---------- */
+.next-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow), 0 8px 24px rgba(0, 0, 0, .1)
+}
+
+.next-bar .nb-txt {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.next-bar .btn {
+  border-radius: 999px;
+  white-space: nowrap
+}
+
+@media (max-width:640px) {
+  .next-bar {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    border-radius: 14px;
+    padding: 6px 6px 6px 14px
+  }
+}
+
+/* the guided start's layout page */
+.start-views {
+  margin-top: 8px
+}
