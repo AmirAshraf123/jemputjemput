@@ -115,6 +115,7 @@ function showStep(name, focus = true) {
   // the Reveal step is about what guests see, so the preview shows the guest page; decorating needs the card itself
   if (name === "reveal") previewMode("guest");
   else if (name === "decorate") setTarget(pageTarget());   // shows the card, or the page being decorated
+  else if (!pvPicked) previewMode(defaultPreview());       // Details and Look: whatever guests will see first
   if (name === "style" && !tplsShown) { tplsShown = true; renderTemplates(); }
   renderNext();
   try { localStorage.setItem("jemput.step", name); } catch { }
@@ -124,6 +125,11 @@ function showStep(name, focus = true) {
   }
 }
 $("steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) showStep(b.dataset.step); });
+
+/** With pages to flip (or scroll, stack…), the preview shows them; with one card, the card. Until the host picks. */
+let pvPicked = false;
+const defaultPreview = () => (cleanDetails(inv.details).view === "card" ? "card" : "guest");
+document.addEventListener("click", (e) => { if (e.target.closest("[data-pvmode]")) pvPicked = true; });
 
 /* ---------- basics first: each step folds its extras behind "More options" ---------- */
 const STEP_NAMES = { details: "Details", style: "Look", decorate: "Decorate", reveal: "Reveal" };
@@ -1254,6 +1260,7 @@ function applyStart() {
   inv.details = cleanDetails({ ...inv.details, name1: $("sName1").value.trim(), name2: $("sName2").value.trim(), date: $("sDate").value, start: $("sStart").value, venue: $("sVenue").value.trim(), view: startView });
   if (startTpl && startTpl !== inv.template) chooseTemplate(startTpl);
   fillForm(); queueSave();
+  fillGuestPage(); if (!pvPicked) previewMode(defaultPreview());   // show the layout they just picked
 }
 function closeStart() {
   $("startDlg").close();
