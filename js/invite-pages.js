@@ -1,7 +1,7 @@
 // The guest page's extra parts: a countdown, the schedule, a photo gallery and the wishes wall,
 // and the page layouts (flip, slide, stack, stories, scroll), where the invitation becomes pages.
 import { sb, $ } from "./sb.js";
-import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb } from "./card.js";
+import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb, pageOrnamentHTML, pageBandCSS, finishLine } from "./card.js";
 import { stickerImage } from "./stickers.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -338,9 +338,25 @@ function restack() {
 
 function applyPalette() {
   applyLooks();
+  applyTrim();
   const p = palette();
   for (const el of [book, document.querySelector(".pg-bar"), $("langSw")]) for (const [k, v] of Object.entries(p)) el?.style.setProperty(k, v);
   document.body.style.setProperty("--pg-back", p["--pg-back"]);
+}
+/** The template, lightly, on every page: a fine line round the page (double for double-bordered templates),
+ *  a thin band of its border pattern at the top and bottom, and its ornament under each title. */
+function applyTrim() {
+  const st = ctx.inv().style, s = cleanStyle(st), band = pageBandCSS(st);
+  book.dataset.frame = s.frame;
+  // the card's finish (cartoon, realistic, ultra-realistic) applies to the page decorations too
+  book.classList.remove("fin-cartoon", "fin-realistic", "fin-ultra"); book.classList.add("fin-" + s.finish);
+  book.style.setProperty("--fin-line", finishLine(st));
+  book.style.setProperty("--pg-trim", `rgba(${hexRgb(s.accent)},.32)`);
+  book.querySelectorAll(".pg-band").forEach((x) => x.remove());
+  if (band) for (const p of pages) if (p.dataset.pg !== "card")
+    p.insertAdjacentHTML("afterbegin", `<i class="pg-band top" aria-hidden="true" style="background:${band}"></i><i class="pg-band bottom" aria-hidden="true" style="background:${band}"></i>`);
+  const orn = pageOrnamentHTML(st);
+  book.querySelectorAll(".pg-head").forEach((h) => { h.querySelector(".pg-orn")?.remove(); if (orn) h.insertAdjacentHTML("beforeend", orn); });
 }
 /** Each page's own background picture and decoration, from the editor's "On the pages" section. */
 function applyLooks() {

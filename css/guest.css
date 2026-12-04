@@ -1521,3 +1521,68 @@ html:has(body.lay-scroll) {
   scroll-padding-bottom: 110px;
   scroll-padding-top: 60px
 }
+
+/* ---------- the template, lightly, on the other pages ---------- */
+.book .page:not([data-pg="card"])::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 0;
+  border: 1px solid var(--pg-trim, transparent);
+  border-radius: 18px;
+  pointer-events: none
+}
+
+.book[data-frame="double"] .page:not([data-pg="card"])::before {
+  border: 3px double var(--pg-trim, transparent)
+}
+
+/* a thin band of the border pattern along the top and bottom edges */
+.pg-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  z-index: 0;
+  pointer-events: none;
+  background-clip: border-box
+}
+
+.pg-band.top {
+  top: 0;
+  border-radius: 26px 26px 0 0
+}
+
+.pg-band.bottom {
+  bottom: 0;
+  border-radius: 0 0 26px 26px
+}
+
+/* the ornament under each page's title */
+.pg-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--accent);
+  opacity: .8
+}
+
+.pg-orn i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+  opacity: .6
+}
+
+.pg-orn.rule i {
+  width: 64px;
+  opacity: .9
+}
+
+.pg-orn b {
+  font: 400 13px/1 Georgia, serif;
+  letter-spacing: .3em
+}

@@ -1,12 +1,15 @@
-// Editor, Decorate step: "On the pages". For layouts with pages, each page can have its own background picture
-// (seen through a veil of the card's colour, so the words stay readable) and decorations the host places anywhere:
-// drag them on the little page, or use the keyboard, and set each one's size, turn and flip.
+// Editor, Decorate step: "Put stickers on" the card or any other page. The sticker packs stay the same; for the card
+// they go to free design, for a page they come here. Each page can also have its own background picture (seen
+// through a veil of the card's colour, so the words stay readable). Decorations are placed by dragging them on a
+// little copy of the page, or with the keyboard, and each one's size, turn and mirror can be set.
 import { $, sb, toast } from "./sb.js";
-import { esc, cleanDetails, cleanStyle, photoUrl, hexRgb, PAGE_KEYS, PAGE_NAMES, MAX_PAGE_DECOS } from "./card.js";
+import { esc, cleanDetails, cleanStyle, photoUrl, hexRgb, PAGE_KEYS, PAGE_NAMES, MAX_PAGE_DECOS, finishLine } from "./card.js";
 import { STICKERS, STICKER_CATS, stickerImage } from "./stickers.js";
-import { goPage } from "./edit-preview.js";
+import { goPage, setMode as previewMode } from "./edit-preview.js";
 
-let ctx = null, shape = "", page = "card", sel = -1;
+// target: where stickers go ("card", or a page of the guest page); page: the page being designed (when target isn't the card)
+let ctx = null, shape = "", target = "card", page = "details", sel = -1;
+export const pageTarget = () => target;
 const inv = () => ctx.inv;
 const look = (k = page) => cleanDetails(inv().details).pages[k] || {};
 const decos = () => look().decos || [];
@@ -23,7 +26,37 @@ export function setupPageLooks(c) {
   box.addEventListener("keydown", onKey);
   box.addEventListener("pointerdown", onDown);
   box.addEventListener("focusin", () => goPage(page));
+  $("putOn").addEventListener("click", (e) => { const b = e.target.closest("[data-to]"); if (b) setTarget(b.dataset.to, true); });
   return { fill };
+}
+/** Card or a page: shows the right tools, and the right thing in the preview. */
+export function setTarget(k, focus = false) {
+  if (!ctx) return;
+  // "cover" is the page behind the card itself (its key in the saved pages is "card")
+  const key = k === "cover" ? "card" : k;
+  target = k === "card" || !keys().includes(key) ? "card" : k;
+  if (target !== "card") { page = key; sel = -1; }
+  document.querySelectorAll(".fd-card-only").forEach((el) => (el.hidden = target !== "card"));
+  $("pgLooks").hidden = target === "card";
+  renderPutOn();
+  fill(true);
+  if (target === "card") previewMode("card"); else goPage(page);
+  if (focus) $("putOn").querySelector(`[data-to="${target}"]`)?.focus();
+}
+function renderPutOn() {
+  const d = cleanDetails(inv().details), ks = keys(), paged = d.view !== "card";
+  $("putOnWrap").hidden = !paged;
+  $("pgNote").innerHTML = paged ? "" : 'Want decorations on the other pages too? Choose a layout with pages under <b>Reveal → Layout</b>.';
+  $("putOn").innerHTML = [["card", "The card"], ["cover", "Behind the card"], ...ks.filter((k) => k !== "card").map((k) => [k, PAGE_NAMES[k]])]
+    .map(([k, name]) => `<button type="button" class="pl-page" data-to="${k}" aria-pressed="${k === target}">${esc(name)}</button>`).join("");
+}
+/** A sticker picked from the packs while a page is chosen. */
+export function addDeco(key) {
+  const list = decos();
+  if (list.length >= MAX_PAGE_DECOS) { toast(`A page can have up to ${MAX_PAGE_DECOS} decorations. Remove one to add another.`); return; }
+  const next = [...list, { key, x: 50, y: 30, w: 30, r: 0 }];
+  sel = next.length - 1; setDecos(next); focusDeco(sel);
+  say(`${STICKERS[key].label} added to ${PAGE_NAMES[page]}. Drag it, or use the arrow keys, to place it.`);
 }
 
 /* ---------- saving ---------- */
@@ -61,31 +94,24 @@ function pageBg(k = page) {
 const decoStyle = (o) => `left:${o.x}%;top:${o.y}%;width:${o.w}%;transform:translate(-50%,-50%) rotate(${o.r}deg)${o.flip ? " scaleX(-1)" : ""}`;
 const where = (o) => `${Math.round(o.x)}% across, ${Math.round(o.y)}% down`;
 const label = (o) => `${STICKERS[o.key].label}, ${where(o)}`;
-const decoOptions = () => `<option value="">Add a decoration…</option>` + Object.entries(STICKER_CATS).map(([cat, name]) =>
-  `<optgroup label="${esc(name)}">${Object.entries(STICKERS).filter(([, s]) => s.cat === cat).map(([k, s]) => `<option value="${k}">${esc(s.label)}</option>`).join("")}</optgroup>`).join("");
 
-/** Draws the section again when the pages change (or when asked). */
+/** Draws the page designer again when things change (or when asked). */
 export function fill(force = false) {
   if (!ctx) return;
   const d = cleanDetails(inv().details), ks = keys();
-  if (!ks.includes(page)) { page = "card"; sel = -1; }
-  const sig = JSON.stringify([d.view, ks, d.pages, cleanStyle(inv().style).bg, page, sel]);
+  const sig = JSON.stringify([d.view, ks, d.pages, cleanStyle(inv().style).bg, target, page, sel]);
   if (!force && sig === shape) return;
-  if (!force && $("pgLooks").contains(document.activeElement)) return;   // not while someone is using it
+  if (!force && ($("pgLooks").contains(document.activeElement) || $("putOn").contains(document.activeElement))) return;   // not while someone is using it
   shape = sig;
-  const off = d.view === "card";
-  $("pgLooks").hidden = off;
-  $("pgNote").innerHTML = off
-    ? 'These are for layouts with pages. Choose one under <b>Reveal → Layout</b> (Flip, Stack, Stories, Slide or Scroll) to use them.'
-    : "Pick a page, then give it a background picture and decorations. Drag decorations to place them.";
-  if (off) return;
+  if (target !== "card" && (d.view === "card" || !ks.includes(page))) { setTarget("card"); return; }
+  renderPutOn();
+  if (target === "card") return;
   const l = look(), list = decos(), o = list[sel];
   if (sel >= list.length) sel = -1;
   $("pgLooks").innerHTML = `
-    <div class="pl-pages" role="group" aria-label="Page to change">${ks.map((k) => `<button type="button" class="pl-page" data-plpage="${k}" aria-pressed="${k === page}">${esc(PAGE_NAMES[k])}</button>`).join("")}</div>
     <div class="pl-panel">
       <div class="pl-stage">
-        <div class="pl-canvas" id="plCanvas" style='background:${pageBg()};color:${cleanStyle(inv().style).ink}' role="group" aria-label="${esc(PAGE_NAMES[page])} page, with its decorations">
+        <div class="pl-canvas fin-${cleanStyle(inv().style).finish}" id="plCanvas" style='background:${pageBg()};color:${cleanStyle(inv().style).ink};--fin-line:${finishLine(inv().style)}' role="group" aria-label="${esc(PAGE_NAMES[page])} page, with its decorations">
           <div class="pl-ghost" aria-hidden="true"><i class="t"></i><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div>
           ${list.map((x, i) => `<button type="button" class="pl-d${i === sel ? " on" : ""}" data-d="${i}" style="${decoStyle(x)}"
             aria-label="${esc(label(x))}" aria-describedby="plKeys" aria-pressed="${i === sel}"><img src="${pic(x.key)}" alt=""></button>`).join("")}
@@ -102,8 +128,7 @@ export function fill(force = false) {
         </div>
         ${l.bg ? `<label class="f">How much the picture shows<input type="range" min="10" max="60" step="5" value="${l.show}" data-plshow></label>` : ""}
         <h3 class="sub-h">Decorations</h3>
-        <label class="f"><span class="vh">Add a decoration</span><select data-pladd${list.length >= MAX_PAGE_DECOS ? " disabled" : ""}>${decoOptions()}</select></label>
-        ${list.length >= MAX_PAGE_DECOS ? `<p class="hint">That's the most for one page (${MAX_PAGE_DECOS}).</p>` : ""}
+        ${list.length >= MAX_PAGE_DECOS ? `<p class="hint">That's the most for one page (${MAX_PAGE_DECOS}).</p>` : `<p class="hint">Pick a sticker above to add it to this page.</p>`}
         ${o ? `<div class="pl-sel" role="group" aria-label="${esc(STICKERS[o.key].label)} decoration">
             <p class="pl-sel-name"><img src="${pic(o.key)}" alt=""> ${esc(STICKERS[o.key].label)}</p>
             <label class="f">Size<input type="range" min="6" max="90" value="${o.w}" data-plsize></label>
@@ -131,8 +156,7 @@ function focusDeco(i) { $("pgLooks").querySelector(`[data-d="${i}"]`)?.focus(); 
 function onClick(e) {
   const t = e.target.closest("button"); if (!t) return;
   const list = decos().map((x) => ({ ...x }));
-  if (t.dataset.plpage) { page = t.dataset.plpage; sel = -1; fill(true); goPage(page); $("pgLooks").querySelector(`[data-plpage="${page}"]`)?.focus(); }
-  else if (t.dataset.d !== undefined) { sel = +t.dataset.d; fill(true); focusDeco(sel); }
+  if (t.dataset.d !== undefined) { sel = +t.dataset.d; fill(true); focusDeco(sel); }
   else if ("plpick" in t.dataset) $("plFile").click();
   else if ("plrm" in t.dataset) { const old = look().bg; set({ bg: undefined, show: undefined }); forget(old); $("pgLooks").querySelector("[data-plpick]")?.focus(); }
   else if ("plflip" in t.dataset) { list[sel].flip = !list[sel].flip; setDecos(list); $("pgLooks").querySelector("[data-plflip]")?.focus(); }
@@ -159,11 +183,7 @@ function removeDeco(list) {
 async function onChange(e) {
   const t = e.target;
   if (t.id === "plFile") { const f = t.files[0]; t.value = ""; if (f) await upload(f); }
-  else if ("pladd" in t.dataset && t.value) {
-    const list = [...decos(), { key: t.value, x: 50, y: 30, w: 30, r: 0 }];
-    sel = list.length - 1; setDecos(list); focusDeco(sel);
-    say(`${STICKERS[list[sel].key].label} added in the middle. Drag it, or use the arrow keys, to place it.`);
-  }
+
 }
 function onInput(e) {
   const t = e.target;

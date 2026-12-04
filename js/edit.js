@@ -1,5 +1,6 @@
 // The invitation editor: design, photo, templates and guest list.
 import { sb, requireUser, signOut, $, toast, isConfigured, showSetupNotice } from "./sb.js";
+import { stickerSVG } from "./stickers.js";
 import { setupFreeDesign } from "./freedesign.js";
 import { setupEvents } from "./edit-events.js";
 import { setupLanguages, fillLangs, renderTr, renderLangSwitch, curLang } from "./edit-languages.js";
@@ -10,13 +11,13 @@ import { setupPalette } from "./edit-palette.js";
 import { setupGuestPage, fill as fillGuestPage } from "./edit-guestpage.js";
 import { setupWishes, wishList } from "./edit-wishes.js";
 import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview } from "./edit-preview.js";
-import { setupPageLooks, fill as fillPageLooks } from "./edit-pagelooks.js";
+import { setupPageLooks, fill as fillPageLooks, pageTarget, addDeco, setTarget } from "./edit-pagelooks.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
 import { FALLS, playFall, bloom } from "./effects.js";
 import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
   cardHTML, thumbHTML, FOILS, FILTERS, LANGS, TR_FIELDS, translated, langSwitchHTML, photoUrl, watchPhotos, fmtDate, OCCASIONS, occasionOf, inviteLine, initialsFor, ensureFonts,
-  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
+  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
 } from "./card.js";
 
 if (!isConfigured) showSetupNotice();
@@ -107,7 +108,7 @@ function showStep(name, focus = true) {
   fd?.setOn(name === "decorate");   // stickers can be moved on the preview only while decorating
   // the Reveal step is about what guests see, so the preview shows the guest page; decorating needs the card itself
   if (name === "reveal") previewMode("guest");
-  else if (name === "decorate") previewMode("card");
+  else if (name === "decorate") setTarget(pageTarget());   // shows the card, or the page being decorated
   if (name === "style" && !tplsShown) { tplsShown = true; renderTemplates(); }
   try { localStorage.setItem("jemput.step", name); } catch { }
   if (focus) {
@@ -202,6 +203,10 @@ function fillStyle() {
   const out = (id, t) => { if ($(id)) $(id).textContent = t; };
   out("oHeadSpacing", s.headSpacing ? (s.headSpacing / 100).toFixed(2) + " em" : "none");
   $("bg2Wrap").hidden = s.texture !== "gradient";
+  document.querySelectorAll('#finGrid input[name="finish"]').forEach((r) => (r.checked = r.value === s.finish));
+  $("finHelp").textContent = FINISH_HELP[s.finish];
+  // the sticker packs show how stickers will look with this finish
+  $("fdLib").className = "fd-lib fin-" + s.finish; $("fdLib").style.setProperty("--fin-line", finishLine(s));
   $("cornerColorWrap").hidden = s.corners === "none";
   out("oNameSize", s.nameSize + "px"); out("oBodySize", s.bodySize + "px"); out("oRadius", s.radius + "px");
   document.querySelectorAll("[data-follow-reset]").forEach((b) => { b.hidden = !s[b.dataset.followReset]; });
@@ -215,6 +220,13 @@ function fillForm() {
 const options = (obj) => Object.entries(obj).map(([k, v]) => `<option value="${k}">${esc(v.label || v)}</option>`).join("");
 function setupCustomise() {
   $("sCorners").innerHTML = options(CORNERS); $("sTexture").innerHTML = options(TEXTURES); $("sShape").innerHTML = options(SHAPES);
+  // finish: three tiles, each showing the same rose drawn that way
+  $("finGrid").innerHTML = Object.entries(FINISHES).map(([k, name]) => `<label class="fin-tile fin-${k}" style="--fin-line:#22201c">
+      <input type="radio" name="finish" value="${k}" class="vh-input"><span class="fin-pic fd-st" aria-hidden="true">${stickerSVG("rose", "#000", true)}</span><span>${esc(name)}</span></label>`).join("") + FINISH_DEFS;
+  $("finGrid").addEventListener("change", (e) => {
+    if (e.target.name !== "finish") return;
+    inv.style = cleanStyle({ ...inv.style, finish: e.target.value }, inv.style); fillStyle(); renderTemplates(); queueSave();
+  });
   $("lang1").innerHTML = options(LANGS); $("opening").innerHTML = options(OPENINGS); $("fall").innerHTML = options(FALLS);
 }
 function fillCustomise() { renderExtras(); renderSectionList(); fillLangs(); fillMusic(); $("bloom").checked = inv.details.bloom === "1"; fillGuestPage(); }
@@ -1007,6 +1019,7 @@ const fdContext = {
   preview(style) { $("designCard").innerHTML = cardHTML(style ? { ...inv, style: cleanStyle(style, inv.style) } : inv, null, curLang()); fitPreview(); fd.decorate(); },
   announce(msg) { $("fdLive").textContent = msg; },
   upload: uploadDecoration,
+  target: () => pageTarget(), addToPage: (key) => addDeco(key),
 };
 // Your own pictures for the card: PNG, WebP or JPG kept as they are (resized if huge); SVG turned into a PNG here,
 // so only plain pictures are ever stored.

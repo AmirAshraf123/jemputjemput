@@ -146,17 +146,17 @@ export function ensureFonts(keys) {
 const BASE = { nameSize: 44, bodySize: 16, align: "center", radius: 0, line: false, ornament: "rule" };
 export const PRESETS = [
   { id: "songket", name: "Songket", style: { ...BASE, bg: "#123d2f", ink: "#f1e4bd", accent: "#e7c873", frame: "diamonds", frameA: "#c9a24a", frameB: "#123d2f", line: true, nameFont: "marcellus", bodyFont: "cormorant", nameSize: 40 } },
-  { id: "peranakan", name: "Peranakan", style: { ...BASE, bg: "#fbf3ea", ink: "#1f4d4a", accent: "#b8506c", frame: "dots", frameA: "#2f7f7a", frameB: "#e595ab", nameFont: "playfairI", bodyFont: "cormorant", nameSize: 40, radius: 6 } },
+  { id: "peranakan", name: "Peranakan", style: { ...BASE, bg: "#fbf3ea", ink: "#1f4d4a", accent: "#b8506c", frame: "tiles", frameA: "#2f7f7a", frameB: "#fbe6ec", nameFont: "playfairI", bodyFont: "cormorant", nameSize: 40, radius: 6 } },
   { id: "minimal", name: "Minimal", style: { ...BASE, bg: "#fbfaf7", ink: "#2b2a27", accent: "#2b2a27", frame: "none", frameA: "#c9c4b8", frameB: "#fbfaf7", line: true, nameFont: "italiana", bodyFont: "cormorant", nameSize: 46 } },
   { id: "deco", name: "Art Deco", style: { ...BASE, bg: "#14161c", ink: "#e9dfc8", accent: "#d4b26a", frame: "deco", frameA: "#d4b26a", frameB: "#14161c", line: true, nameFont: "poiret", bodyFont: "josefin", nameSize: 42, bodySize: 15, ornament: "diamond" } },
   { id: "botanical", name: "Botanical", style: { ...BASE, bg: "#f3f5ee", ink: "#2f3b2c", accent: "#4f6b3a", frame: "stripes", frameA: "#cdd8bf", frameB: "#e5ecdb", nameFont: "parisienne", bodyFont: "ebgaramond", nameSize: 52, radius: 14, ornament: "flourish" } },
   { id: "blush", name: "Blush", style: { ...BASE, bg: "#fff7f5", ink: "#5a3d3d", accent: "#b76e79", frame: "double", frameA: "#e3aeb5", frameB: "#fff7f5", nameFont: "greatvibes", bodyFont: "lora", nameSize: 54, bodySize: 15, radius: 10, ornament: "dots" } },
-  { id: "midnight", name: "Midnight", style: { ...BASE, bg: "#172447", ink: "#e6e9f2", accent: "#c9d1e6", frame: "dots", frameA: "#172447", frameB: "#8d9bc2", line: true, nameFont: "cinzel", bodyFont: "cormorant", nameSize: 36, ornament: "diamond" } },
+  { id: "midnight", name: "Midnight", style: { ...BASE, bg: "#172447", ink: "#e6e9f2", accent: "#c9d1e6", frame: "stars", frameA: "#172447", frameB: "#8d9bc2", line: true, nameFont: "cinzel", bodyFont: "cormorant", nameSize: 36, ornament: "diamond" } },
   { id: "marigold", name: "Marigold", style: { ...BASE, bg: "#fff4e0", ink: "#5b1f12", accent: "#c2410c", frame: "checks", frameA: "#f59e0b", frameB: "#b91c1c", nameFont: "abril", bodyFont: "lora", nameSize: 40, bodySize: 15, radius: 4, ornament: "flourish" } },
   { id: "heritage", name: "Heritage", style: { ...BASE, bg: "#f7f1e3", ink: "#3a2f1d", accent: "#8a6a2c", frame: "double", frameA: "#8a6a2c", frameB: "#f7f1e3", nameFont: "amiri", bodyFont: "ebgaramond", nameSize: 44, ornament: "flourish" } },
   { id: "confetti", name: "Confetti", style: { ...BASE, bg: "#fffaf3", ink: "#3b2a4a", accent: "#d63b72", frame: "confetti", frameA: "#fffaf3", frameB: "#2bb3a3", nameFont: "abril", bodyFont: "josefin", nameSize: 46, bodySize: 15, radius: 14, ornament: "dots" } },
   { id: "sunny", name: "Sunny", style: { ...BASE, bg: "#fff6dc", ink: "#4a3410", accent: "#d5641c", frame: "stripes", frameA: "#ffd166", frameB: "#fff6dc", nameFont: "poiret", bodyFont: "lora", nameSize: 48, radius: 12, ornament: "dots" } },
-  { id: "littleone", name: "Little One", style: { ...BASE, bg: "#f4f8fb", ink: "#33465c", accent: "#5b80ad", frame: "dots", frameA: "#dce8f3", frameB: "#f3c1cf", nameFont: "greatvibes", bodyFont: "lora", nameSize: 56, bodySize: 15, radius: 20, ornament: "flourish" } },
+  { id: "littleone", name: "Little One", style: { ...BASE, bg: "#f4f8fb", ink: "#33465c", accent: "#5b80ad", frame: "stitch", frameA: "#dce8f3", frameB: "#e79bb0", nameFont: "greatvibes", bodyFont: "lora", nameSize: 56, bodySize: 15, radius: 20, ornament: "flourish" } },
   { id: "festive", name: "Festive", style: { ...BASE, bg: "#0f4a3a", ink: "#f6ead0", accent: "#f2c14e", frame: "checks", frameA: "#f2c14e", frameB: "#0f4a3a", line: true, nameFont: "cinzel", bodyFont: "cormorant", nameSize: 36, ornament: "diamond" } },
   { id: "graduate", name: "Graduate", style: { ...BASE, bg: "#1b2440", ink: "#eef0f6", accent: "#e3b04b", frame: "solid", frameA: "#e3b04b", frameB: "#1b2440", nameFont: "playfair", bodyFont: "figtree", nameSize: 42, bodySize: 15, radius: 4 } },
   { id: "rosegold", name: "Rose Gold", style: { ...BASE, bg: "#fbf1ee", ink: "#4d2f2a", accent: "#a8636a", frame: "double", frameA: "#c9968f", frameB: "#fbf1ee", nameFont: "cormorantI", bodyFont: "ebgaramond", nameSize: 50, radius: 6, ornament: "flourish" } },
@@ -241,9 +241,16 @@ export const presetById = (id) => PRESETS.find((p) => p.id === id);
 
 /* ---------- style ---------- */
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const FRAMES = ["none", "solid", "double", "diamonds", "checks", "dots", "stripes", "deco", "confetti"];
+const FRAMES = ["none", "solid", "double", "diamonds", "checks", "dots", "stripes", "deco", "confetti", "tiles", "stars", "stitch"];
 const ORNAMENTS = ["rule", "dots", "diamond", "flourish", "none"];
 export const CORNERS = { none: "None", floral: "Flowers", leaf: "Leafy vine", ketupat: "Ketupat weave", mandala: "Mandala arcs" };
+/** How the card and its stickers are drawn: flat with bold outlines, softly shaded, or lit with depth and paper grain. */
+export const FINISHES = { cartoon: "Cartoon", realistic: "Realistic", ultra: "Ultra-realistic" };
+export const FINISH_HELP = {
+  cartoon: "Flat, bright colours with bold outlines, like a picture book.",
+  realistic: "Soft shading and gentle shadows.",
+  ultra: "Light catches the stickers, the paper has grain, and the card lifts off the page.",
+};
 export const TEXTURES = { none: "Plain", paper: "Paper grain", linen: "Linen", dots: "Soft dots", gradient: "Gradient" };
 export const SHAPES = { portrait: "Portrait (fits the text)", square: "Square: Instagram post", story: "Tall: Stories and Status" };
 
@@ -284,6 +291,7 @@ export function cleanStyle(s, fallback = PRESETS[0].style) {
     headSpacing: clamp(s.headSpacing, 0, 40, f.headSpacing ?? 22),
     corners: s.corners in CORNERS ? s.corners : (f.corners in CORNERS ? f.corners : "none"),
     texture: s.texture in TEXTURES ? s.texture : (f.texture in TEXTURES ? f.texture : "none"),
+    finish: s.finish in FINISHES ? s.finish : (f.finish in FINISHES ? f.finish : "realistic"),
     bg2: HEX.test(s.bg2) ? s.bg2 : (HEX.test(f.bg2) ? f.bg2 : mix(col("bg"), col("accent"), 0.18)),
     shape: s.shape in SHAPES ? s.shape : (f.shape in SHAPES ? f.shape : "portrait"),
     // per-part colours and fonts ("" = follow the card)
@@ -417,6 +425,8 @@ export function layersHTML(s, langFont) {
   return group(true) + group(false);
 }
 
+// (single quotes, since this ends up inside style="…" attributes)
+const svgBg = (svg) => `url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}')`;
 export function frameCSS(s, scale = 1) {
   const A = s.frameA, B = s.frameB, p = Math.round(14 * scale), u = (n) => Math.max(3, Math.round(n * scale)) + "px";
   switch (s.frame) {
@@ -425,12 +435,32 @@ export function frameCSS(s, scale = 1) {
     case "double": return `background:${s.bg};padding:${Math.round(8 * scale)}px;border:${u(7)} double ${A}`;
     case "diamonds": return `background:repeating-conic-gradient(from 45deg,${A} 0 25%,${B} 0 50%) 0 0/${u(16)} ${u(16)};padding:${p}px`;
     case "checks": return `background:repeating-conic-gradient(${A} 0 25%,${B} 0 50%) 0 0/${u(14)} ${u(14)};padding:${p}px`;
-    case "dots": return `background:radial-gradient(circle,${B} ${u(3)},transparent ${u(4)}) 0 0/${u(18)} ${u(18)},${A};padding:${p}px`;
+    // a single string of small shaded pearls
+    case "dots": {
+      const t = Math.round(14 * scale);
+      return `background:${svgBg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><defs><radialGradient id="p" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="${B}"/><stop offset="1" stop-color="${B}" stop-opacity=".75"/></radialGradient></defs><circle cx="7" cy="7.6" r="4.4" fill="#000" opacity=".12"/><circle cx="7" cy="7" r="4.4" fill="url(#p)"/></svg>`)} 0 0/${t}px ${t}px round,${A};padding:${t}px`;
+    }
+    // Peranakan floor tiles: a four-petal flower in each square, with fine grout lines
+    case "tiles": {
+      const t = Math.round(22 * scale);
+      return `background:${svgBg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><rect width="22" height="22" fill="${B}"/><rect x=".5" y=".5" width="21" height="21" fill="none" stroke="${A}" stroke-opacity=".35"/><g fill="${A}"><ellipse cx="11" cy="6.2" rx="2.6" ry="4"/><ellipse cx="11" cy="15.8" rx="2.6" ry="4"/><ellipse cx="6.2" cy="11" rx="4" ry="2.6"/><ellipse cx="15.8" cy="11" rx="4" ry="2.6"/></g><circle cx="11" cy="11" r="2" fill="${B}"/><circle cx="11" cy="11" r="1" fill="${A}"/><g fill="${A}" opacity=".55"><path d="M0 0h3L0 3z"/><path d="M22 0h-3l3 3z"/><path d="M0 22h3l-3-3z"/><path d="M22 22h-3l3-3z"/></g></svg>`)} 0 0/${t}px ${t}px round;padding:${t}px`;
+    }
+    // a night sky: small four-pointed stars of different sizes
+    case "stars": {
+      const t = Math.round(40 * scale), star = (x, y, r, o) => `<path d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}z" fill="${B}" opacity="${o}"/>`;
+      return `background:${svgBg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${star(9, 8, 4.5, 1)}${star(29, 20, 3, .8)}${star(15, 31, 2.2, .7)}${star(34, 5, 1.6, .6)}${star(4, 22, 1.4, .55)}</svg>`)} 0 0/${t}px ${t}px,${A};padding:${Math.round(20 * scale)}px;box-shadow:inset 0 0 0 ${Math.max(1, Math.round(scale))}px ${B}55`;
+    }
+    // soft fabric with a stitched line all the way round, for babies and children
+    case "stitch": {
+      const q = Math.round(7 * scale), d = Math.max(2, Math.round(2 * scale)), L = Math.round(9 * scale);
+      return `background:linear-gradient(90deg,${B} 55%,transparent 0) 0 ${q}px/${L}px ${d}px repeat-x,linear-gradient(90deg,${B} 55%,transparent 0) 0 calc(100% - ${q}px)/${L}px ${d}px repeat-x,linear-gradient(${B} 55%,transparent 0) ${q}px 0/${d}px ${L}px repeat-y,linear-gradient(${B} 55%,transparent 0) calc(100% - ${q}px) 0/${d}px ${L}px repeat-y,${A};padding:${p}px`;
+    }
     case "stripes": return `background:repeating-linear-gradient(45deg,${A} 0 ${u(6)},${B} ${u(6)} ${u(12)});padding:${p}px`;
     case "deco": return `background:repeating-linear-gradient(90deg,${A} 0 ${u(2)},${B} ${u(2)} ${u(8)});padding:${p}px`;
+    // party confetti: little strips, triangles and curls in three colours, at different angles
     case "confetti": {
-      const dot = (c, x, y, r, t) => `radial-gradient(circle at ${x}% ${y}%,${c} 0 ${u(r)},transparent ${u(r + 0.6)}) 0 0/${u(t)} ${u(t)}`;
-      return `background:${dot(B, 25, 30, 3, 22)},${dot(s.accent, 70, 65, 3, 26)},${dot("#f5b82e", 45, 85, 2.5, 18)},${A};padding:${p}px`;
+      const t = Math.round(44 * scale), y = "#f5b82e";
+      return `background:${svgBg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect x="5" y="6" width="7" height="2.6" rx="1" fill="${B}" transform="rotate(-25 8 7)"/><path d="M30 5l5 2-4 3.5z" fill="${s.accent}"/><path d="M24 22c2-3 4 0 6-3s4 0 6-3" fill="none" stroke="${y}" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="30" width="2.6" height="7" rx="1" fill="${s.accent}" transform="rotate(30 9 33)"/><circle cx="38" cy="36" r="1.7" fill="${B}"/><path d="M18 38l3.5-4 1.5 5z" fill="${y}"/><rect x="36" y="14" width="6" height="2.4" rx="1" fill="${s.accent}" transform="rotate(50 39 15)"/><circle cx="16" cy="15" r="1.3" fill="${y}"/></svg>`)} 0 0/${t}px ${t}px,${A};padding:${Math.round(22 * scale)}px`;
     }
   }
   return "";
@@ -454,6 +484,23 @@ function innerVars(s, langFont) {
   return parts.slice(1) + ";" + `--tex:${textureCSS(s)};--hc:${s.headColor};--htt:${s.headCase === "upper" ? "uppercase" : "none"};--hfs:${s.headItalic ? "italic" : "normal"};--hls:${(s.headSpacing / 100).toFixed(2)}em;--cbg:${s.bg};--ink:${s.ink};--acc:${s.accent};--lc:${s.frameA};--nf:${nf[1]};--nfs:${nf[2] || "normal"};--bf:${bf[1]};--ns:${s.nameSize}px;--bs:${s.bodySize}px;--al:${s.align};--ji:${s.align === "left" ? "start" : "center"}`;
 }
 const ORN = { dots: "• • •", diamond: "◆", flourish: "❦" };
+/** Cartoon outlines: the card's text colour if it's dark, otherwise a soft black. */
+export function finishLine(st) { const s = cleanStyle(st); return contrast(s.ink, "#ffffff") > 7 ? s.ink : "#22201c"; }
+/** Ultra-realistic: light from the top left catching each sticker's edges, as if embossed. */
+export const FINISH_DEFS = `<svg class="fin-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="jm-ultra" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feSpecularLighting in="b" surfaceScale="2.6" specularConstant=".75" specularExponent="16" lighting-color="#ffffff" result="s"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0"/></filter></svg>`;
+/** The template's ornament, small, for under the titles of the guest page's other pages. */
+export function pageOrnamentHTML(st) {
+  const s = cleanStyle(st);
+  if (s.ornament === "none") return "";
+  return `<span class="pg-orn${s.ornament === "rule" ? " rule" : ""}" aria-hidden="true"><i></i>${s.ornament === "rule" ? "" : `<b>${ORN[s.ornament]}</b><i></i>`}</span>`;
+}
+/** A thin band of the template's border pattern, for the top and bottom edges of the other pages ("" for none). */
+export function pageBandCSS(st) {
+  const s = cleanStyle(st);
+  if (s.frame === "none" || s.frame === "double") return "";
+  const m = frameCSS(s, 0.5).match(/background:(.*?);padding/);
+  return m ? m[1] : "";
+}
 /* Corner ornaments, drawn for the top-left corner and mirrored for the others. Colour follows the names colour. */
 const CORNER_SVG = {
   floral: `<path d="M5 44C5 22 22 5 44 5" fill="none" stroke="currentColor" stroke-width="1.4"/><g fill="currentColor"><g opacity=".55">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="15" cy="8.5" rx="3.2" ry="5.2" transform="rotate(${a} 15 15)"/>`).join("")}</g><circle cx="15" cy="15" r="3"/><circle cx="31" cy="7.6" r="2"/><circle cx="7.6" cy="31" r="2"/><ellipse cx="41" cy="5.6" rx="5" ry="1.8" transform="rotate(-12 41 5.6)"/><ellipse cx="5.6" cy="41" rx="1.8" ry="5" transform="rotate(-12 5.6 41)"/></g>`,
@@ -707,7 +754,7 @@ export function cardHTML(inv, guestName, lang, onlyEvents) {
   else body = photo + content;
   // Chinese and Tamil letters aren't in the card's fonts, so add a matching font after them (Latin letters keep the template's font)
   const sf = LANGS[L].font ? `;--nf:${FONTS[s.nameFont][1].replace(/(serif|cursive|sans-serif)$/, LANGS[L].font + ",$1")};--bf:${FONTS[s.bodyFont][1].replace(/(serif|cursive|sans-serif)$/, LANGS[L].font + ",$1")}` : "";
-  return `<div class="card" lang="${L}" style="${frameCSS(s)};--r:${s.radius}px"><div class="card-inner${s.line ? " lined" : ""}${bg ? " has-bg" : ""} shape-${s.shape}" style="${innerVars(s, LANGS[L].font)}${veil}${sf}">
+  return `<div class="card fin-${s.finish}" lang="${L}" style="${frameCSS(s)};--r:${s.radius}px;--fin-line:${finishLine(s)}">${s.finish === "ultra" ? FINISH_DEFS : ""}<div class="card-inner${s.line ? " lined" : ""}${bg ? " has-bg" : ""} shape-${s.shape}" style="${innerVars(s, LANGS[L].font)}${veil}${sf}">
     ${bg}${cornersHTML(s.corners)}${body}${layersHTML(s, LANGS[L].font)}
   </div></div>`;
 }

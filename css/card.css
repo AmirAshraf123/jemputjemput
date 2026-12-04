@@ -645,3 +645,87 @@
   margin-top: 2px;
   font-size: 1.05em
 }
+
+/* ---------- finishes: cartoon, realistic, ultra-realistic ---------- */
+.fin-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden
+}
+
+/* cartoon: flat and bright, bold outlines round the card and every sticker */
+.card.fin-cartoon {
+  box-shadow: 0 0 0 3px var(--fin-line), 7px 7px 0 var(--fin-line)
+}
+
+.fin-cartoon .ly-sticker .ly-art,
+.fin-cartoon .pg-deco,
+.fin-cartoon .fd-st svg {
+  filter: drop-shadow(1.4px 0 0 var(--fin-line)) drop-shadow(-1.4px 0 0 var(--fin-line)) drop-shadow(0 1.4px 0 var(--fin-line)) drop-shadow(0 -1.4px 0 var(--fin-line)) saturate(1.35) contrast(1.08)
+}
+
+.fin-cartoon .c-names {
+  -webkit-text-stroke: .02em var(--fin-line);
+  paint-order: stroke fill
+}
+
+/* realistic: the stickers sit on the paper with a soft shadow */
+.fin-realistic .ly-sticker .ly-art,
+.fin-realistic .pg-deco,
+.fin-realistic .fd-st svg {
+  filter: drop-shadow(0 .25cqw .35cqw rgba(0, 0, 0, .22))
+}
+
+.fin-realistic .pg-deco,
+.fin-realistic .fd-st svg {
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .22))
+}
+
+/* ultra-realistic: light catches each sticker, the paper has grain, and the card lifts off the page */
+.card.fin-ultra {
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .08), 0 6px 12px rgba(0, 0, 0, .12), 0 24px 48px rgba(0, 0, 0, .2)
+}
+
+.fin-ultra .card-inner {
+  position: relative
+}
+
+.fin-ultra .card-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 80% at 18% 0%, rgba(255, 255, 255, .16), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .11;
+  mix-blend-mode: multiply
+}
+
+.fin-ultra .c-names {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .28), 0 -1px 0 rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .12)
+}
+
+.fin-ultra .ly-sticker .ly-art {
+  filter: url(#jm-ultra) drop-shadow(0 .4cqw .7cqw rgba(0, 0, 0, .3))
+}
+
+.fin-ultra .pg-deco,
+.fin-ultra .fd-st svg {
+  filter: url(#jm-ultra) drop-shadow(0 3px 4px rgba(0, 0, 0, .3))
+}
+
+.fin-cartoon .pl-d img,
+.pl-canvas.fin-cartoon .pl-d img {
+  filter: drop-shadow(1.2px 0 0 var(--fin-line)) drop-shadow(-1.2px 0 0 var(--fin-line)) drop-shadow(0 1.2px 0 var(--fin-line)) drop-shadow(0 -1.2px 0 var(--fin-line)) saturate(1.35)
+}
+
+.pl-canvas.fin-realistic .pl-d img {
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .22))
+}
+
+.pl-canvas.fin-ultra .pl-d img {
+  filter: url(#jm-ultra) drop-shadow(0 3px 4px rgba(0, 0, 0, .3))
+}

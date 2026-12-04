@@ -56,7 +56,7 @@ if (!isConfigured) showSetupNotice();
 sb.auth.getSession().then(({ data: { session } }) => {
   if (!session) return;
   $("goApp").hidden = false; $("goSignin").hidden = true;
-  $("heroSignin").innerHTML = `<a class="btn" href="app.html">Go to your invitations</a>`;
+  $("heroSignin").hidden = true;   // the header's "Your invitations" is the way back in
 });
 
 // Google sign-in: needs the Google provider turned on in Supabase (README step 6, option A).

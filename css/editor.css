@@ -2721,3 +2721,88 @@ label.btn.disabled {
   justify-self: start;
   font-size: 13px
 }
+
+/* Decorate: where the stickers go */
+.put-on-wrap {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line)
+}
+
+.put-on-wrap[hidden] {
+  display: none
+}
+
+.put-on-wrap .f-lbl {
+  margin: 0
+}
+
+.put-on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.fd-card-only[hidden] {
+  display: none
+}
+
+/* Style step: the finish */
+.finish-pick {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px
+}
+
+.finish-pick .f-lbl,
+.finish-pick .hint {
+  margin: 0
+}
+
+.fin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px
+}
+
+.fin-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center
+}
+
+.fin-tile:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft)
+}
+
+.fin-tile:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px
+}
+
+.fin-pic {
+  display: block;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none
+}
+
+.fin-pic svg {
+  width: 100%;
+  height: 100%
+}

@@ -269,6 +269,11 @@
                   <label class="f">Background<input type="color" id="sBg" data-s="bg"></label>
                   <label class="f">Text<input type="color" id="sInk" data-s="ink"></label>
                 </div>
+                <div class="finish-pick" role="radiogroup" aria-labelledby="finLbl" aria-describedby="finHelp">
+                  <p class="f-lbl" id="finLbl">Finish</p>
+                  <div class="fin-grid" id="finGrid"></div>
+                  <p class="hint" id="finHelp"></p>
+                </div>
                 <div class="row">
                   <label class="f">Background style<select id="sTexture" data-s="texture"></select></label>
                   <label class="f" id="bg2Wrap">Gradient end colour<input type="color" id="sBg2" data-s="bg2"></label>
@@ -398,49 +403,47 @@
             <fieldset id="fdBox" data-open-phone="1">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec11"><span class="sec-title">On the card: stickers, pictures and
-                      text</span></button></h2>
+                    aria-controls="sec11"><span class="sec-title">Stickers and decorations</span></button></h2>
                 <small id="fdCount"></small>
               </legend>
               <div class="sec-body" id="sec11">
                 <input type="checkbox" id="fdOn" hidden>
                 <div id="fdTools">
-                  <div class="fd-add">
-                    <button type="button" class="btn" id="fdAddText">Add text</button>
-                    <label class="btn ghost file-btn" id="fdUploadLabel">Upload a picture<input type="file"
-                        id="fdUpload"
-                        accept="image/png,image/webp,image/jpeg,image/svg+xml,image/heic,image/heif,.heic,.heif"
-                        class="vh"></label>
-                    <label class="chk"><input type="checkbox" id="fdSnap" checked> Snap to guides</label>
+                  <div class="put-on-wrap" id="putOnWrap">
+                    <p class="f-lbl" id="putOnLbl">Put stickers on</p>
+                    <div class="put-on" id="putOn" role="group" aria-labelledby="putOnLbl"></div>
                   </div>
-                  <p class="hint">See-through PNGs or SVGs work best. <button type="button" class="info"
-                      aria-expanded="false" aria-controls="i-up" aria-label="More about uploading pictures">i</button>
-                  </p>
-                  <p class="more" id="i-up" hidden>Like a hand-drawn monogram or a watercolour flower. SVGs are turned
-                    into PNGs. Up to 10 MB.</p>
+                  <div class="fd-card-only" id="fdCardOnly">
+                    <div class="fd-add">
+                      <button type="button" class="btn" id="fdAddText">Add text</button>
+                      <label class="btn ghost file-btn" id="fdUploadLabel">Upload a picture<input type="file"
+                          id="fdUpload"
+                          accept="image/png,image/webp,image/jpeg,image/svg+xml,image/heic,image/heif,.heic,.heif"
+                          class="vh"></label>
+                      <label class="chk"><input type="checkbox" id="fdSnap" checked> Snap to guides</label>
+                    </div>
+                    <p class="hint">See-through PNGs or SVGs work best. <button type="button" class="info"
+                        aria-expanded="false" aria-controls="i-up" aria-label="More about uploading pictures">i</button>
+                    </p>
+                    <p class="more" id="i-up" hidden>Like a hand-drawn monogram or a watercolour flower. SVGs are turned
+                      into PNGs. Up to 10 MB.</p>
+                  </div>
                   <h3 class="sub-h">Stickers</h3>
                   <div class="chips" id="fdCats" role="group" aria-label="Sticker groups"></div>
                   <div class="fd-lib" id="fdLib"></div>
-                  <div class="fd-props" id="fdProps" hidden></div>
-                  <h3 class="sub-h">Layers</h3>
-                  <p class="hint">Top of the list is in front.</p>
-                  <ol class="sec-list fd-layers" id="fdLayers"></ol>
+                  <div class="fd-card-only" id="fdCardOnly2">
+                    <div class="fd-props" id="fdProps" hidden></div>
+                    <h3 class="sub-h">Layers</h3>
+                    <p class="hint">Top of the list is in front.</p>
+                    <ol class="sec-list fd-layers" id="fdLayers"></ol>
+                    <label class="chk bloom-chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one when
+                      the
+                      card opens</label>
+                  </div>
+                  <div class="pg-looks" id="pgLooks" hidden></div>
                   <p class="vh" id="fdLive" aria-live="polite"></p>
+                  <p class="hint" id="pgNote"></p>
                 </div>
-                <label class="chk bloom-chk"><input type="checkbox" id="bloom"> Stickers bloom in one by one when the
-                  card opens</label>
-              </div>
-            </fieldset>
-            <fieldset id="pagesBox" data-open-phone="1">
-              <legend>
-                <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec13"><span class="sec-title">On the pages: backgrounds and
-                      decorations</span></button></h2>
-              </legend>
-              <div class="sec-body" id="sec13">
-                <p class="hint sec-intro" id="pgNote">Give each page guests turn to its own background picture and a
-                  decoration in the corners.</p>
-                <div class="pg-looks" id="pgLooks"></div>
               </div>
             </fieldset>
             <div class="step-next"><button type="button" class="btn ghost" data-go="style">Back</button><button

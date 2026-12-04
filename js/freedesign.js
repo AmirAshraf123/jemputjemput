@@ -41,7 +41,12 @@ export function setupFreeDesign(ctx) {
     commit([...layers(), x]); select(x.id);
     ctx.announce(`${layerLabel(find(x.id) || x)} added. Drag it on the preview, or use the boxes below to place it.`);
   }
-  $("fdLib").addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (b) add({ type: "sticker", sticker: b.dataset.add, foil: "natural", w: STICKERS[b.dataset.add].w > 150 ? 60 : 28 }); });
+  $("fdLib").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-add]"); if (!b) return;
+    // the same packs decorate the other pages: when one of those is chosen, the sticker goes there
+    if (ctx.target && ctx.target() !== "card") { ctx.addToPage(b.dataset.add); return; }
+    add({ type: "sticker", sticker: b.dataset.add, foil: "natural", w: STICKERS[b.dataset.add].w > 150 ? 60 : 28 });
+  });
   $("fdAddText").addEventListener("click", () => { add({ type: "text", text: "Your text", w: 70, size: 7 }); requestAnimationFrame(() => $("fdText")?.select()); });
   $("fdUpload").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
