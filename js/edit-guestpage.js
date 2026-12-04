@@ -1,7 +1,7 @@
 // Editor, Reveal step: how guests see the invitation (one card or pages to flip), the countdown,
 // the wishes wall, and the photos for the Photos page.
 import { $, sb, toast } from "./sb.js";
-import { esc, cleanDetails, photoUrl, MAX_GALLERY, countdownOn, VIEWS, VIEW_HELP } from "./card.js";
+import { esc, cleanDetails, photoUrl, MAX_GALLERY, countdownOn, VIEWS, VIEW_HELP, PAGE_FITS, PAGE_FIT_HELP } from "./card.js";
 import { load as loadWishList } from "./edit-wishes.js";
 import { setMode as previewMode } from "./edit-preview.js";
 
@@ -17,6 +17,12 @@ export function setupGuestPage(c) {
       <span class="vp-name">${esc(name)}</span></label>`).join("");
   // (every layout except the plain card has the countdown on until it's switched off)
   $("viewGrid").addEventListener("change", (e) => { if (e.target.name !== "view") return; save({ view: e.target.value }); previewMode("guest"); });
+  // where the words sit on the pages: a tiny page for each choice
+  $("fitGrid").innerHTML = Object.entries(PAGE_FITS).map(([k, name]) => `<label class="vp-tile">
+      <input type="radio" name="pageFit" value="${k}" class="vh-input">
+      <span class="fit-pic fit-${k}" aria-hidden="true"><b></b><i></i><i></i><i></i></span>
+      <span class="vp-name">${esc(name)}</span></label>`).join("");
+  $("fitGrid").addEventListener("change", (e) => { if (e.target.name !== "pageFit") return; save({ pageFit: e.target.value }); previewMode("guest"); });
   $("countdownOn").addEventListener("change", (e) => save({ countdown: e.target.checked ? "1" : "0" }));
   $("wishesOn").addEventListener("change", (e) => { save({ wishes: e.target.checked ? "1" : "" }); loadWishList(); });
   $("galFile").addEventListener("change", async (e) => { const files = [...e.target.files]; e.target.value = ""; await addPhotos(files); });
@@ -43,6 +49,9 @@ export function fill() {
   const d = cleanDetails(inv().details);
   document.querySelectorAll('input[name="view"]').forEach((r) => (r.checked = r.value === d.view));
   $("viewHelp").textContent = VIEW_HELP[d.view];
+  document.querySelectorAll('input[name="pageFit"]').forEach((r) => (r.checked = r.value === d.pageFit));
+  $("fitHelp").textContent = PAGE_FIT_HELP[d.pageFit];
+  $("fitPick").hidden = d.view === "card" || d.view === "scroll";   // only pages of a fixed size have room to fill
   $("countdownOn").checked = countdownOn(d);
   $("wishesOn").checked = d.wishes === "1";
   $("galList").innerHTML = d.gallery.map((p, i) => `<li>

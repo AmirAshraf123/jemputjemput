@@ -702,7 +702,7 @@ body.paged .foot-note {
 
 .book {
   position: relative;
-  width: min(520px, 100vw);
+  width: min(520px, 100%);
   height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px));
   margin: 0 auto;
   padding: 12px 12px 0;
@@ -979,7 +979,7 @@ body.paged .foot-note {
   left: 50%;
   translate: -50% 0;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: min(508px, calc(100vw - 20px));
+  width: min(508px, calc(100% - 20px));
   display: flex;
   justify-content: space-around;
   gap: 2px;
@@ -1211,7 +1211,7 @@ body.lay-stack .page.st-back {
 
 /* ---------- stories: full screen, progress across the top ---------- */
 body.lay-stories .book {
-  width: min(480px, 100vw);
+  width: min(480px, 100%);
   height: calc(100dvh - env(safe-area-inset-bottom, 0px));
   padding: 8px 8px 10px;
   display: grid;
@@ -1348,19 +1348,38 @@ body.paged .page[data-pg="card"] #card {
   transform-origin: top center
 }
 
-/* pages with little on them: the title stays at the top and the rest sits in the middle of the page;
-   pages with more on them start at the top and scroll */
+/* where the words sit on the pages after the cover (the host picks):
+   pf-top    — under the title, from the top
+   pf-middle — the title and the words together, in the middle of the page
+   pf-fit    — the title at the top, the words enlarged to fill the rest and centred in it
+   Pages with more than fits start at the top and scroll, whichever is picked. */
 body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner {
   display: flex;
   flex-direction: column
 }
 
-body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>:not(.pg-head):not(.foot-note):not(.vh) {
-  margin-block: auto
+body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>* {
+  flex: none
 }
 
-body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not(.pg-head):not(.foot-note):not(.vh) {
-  flex: none
+body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.foot-note {
+  margin-top: auto
+}
+
+body.paged.pf-top:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not(.foot-note):not(.vh) {
+  margin-bottom: 0
+}
+
+body.paged.pf-middle:not(.lay-scroll) .page:not([data-pg="card"]) .pg-head {
+  margin-top: auto
+}
+
+body.paged.pf-middle:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>:nth-last-child(1 of :not(.foot-note):not(.vh)) {
+  margin-bottom: auto
+}
+
+body.paged.pf-fit:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not(.foot-note):not(.vh) {
+  margin-block: auto
 }
 
 /* ---------- the slideshow ---------- */
@@ -1585,4 +1604,260 @@ html:has(body.lay-scroll) {
 .pg-orn b {
   font: 400 13px/1 Georgia, serif;
   letter-spacing: .3em
+}
+
+
+/* ---------- the details page, set like a printed programme ---------- */
+.page .details {
+  text-align: center;
+  gap: 18px
+}
+
+.page .details dl {
+  grid-template-columns: 1fr;
+  gap: 0
+}
+
+.page .details dt {
+  font: 700 11.5px/1.2 var(--ui);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0
+}
+
+/* a short rule between each fact */
+.page .details dt:not(:first-child)::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 16px auto 14px;
+  background: var(--pg-title, var(--accent));
+  opacity: .45
+}
+
+.page .details dd {
+  margin: 6px 0 0;
+  font-family: var(--display);
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--fg);
+  text-wrap: balance
+}
+
+.page .details dd .sub {
+  font: 400 14px/1.45 var(--ui);
+  color: var(--muted);
+  margin-top: 4px
+}
+
+.page .details .links {
+  justify-content: center
+}
+
+.page .details .ev-detail {
+  display: grid;
+  gap: 12px
+}
+
+.page .details .ev-detail+.ev-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 18px
+}
+
+.page .details .ev-h {
+  margin: 0;
+  font: 400 24px/1.2 var(--display);
+  color: var(--pg-title, var(--accent))
+}
+
+.page .details .ev-dress {
+  margin: 0
+}
+
+.page .countdown {
+  border-top: 0;
+  padding-top: 0
+}
+
+/* good to know: parking, gifts and the like */
+.notes {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent)
+}
+
+.notes h3 {
+  margin: 0 0 8px;
+  font: 700 11.5px/1.2 var(--ui);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center
+}
+
+.notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px
+}
+
+.notes li {
+  position: relative;
+  padding-left: 18px;
+  line-height: 1.45
+}
+
+.notes li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .55em;
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  background: var(--pg-title, var(--accent))
+}
+
+/* ---------- the schedule: times on the left, a line down the middle, what happens on the right ---------- */
+.page .timeline,
+.timeline {
+  padding: 0;
+  gap: 0;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto
+}
+
+.timeline::before {
+  display: none
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1.4fr);
+  column-gap: 12px;
+  align-items: start;
+  padding-bottom: 22px
+}
+
+.timeline li::before {
+  display: none
+}
+
+.timeline li:last-child {
+  padding-bottom: 0
+}
+
+.timeline .tl-time {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: right;
+  font: 600 16px/1.35 var(--ui);
+  color: var(--pg-title, var(--accent));
+  font-variant-numeric: tabular-nums
+}
+
+.timeline .tl-dot {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+  border: 2px solid var(--pg-title, var(--accent));
+  background: var(--bg);
+  box-sizing: border-box
+}
+
+/* the line joins each dot to the next one */
+.timeline li:not(:last-child) .tl-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 2px;
+  translate: -50% 0;
+  height: var(--tl-gap, 200px);
+  background: var(--line)
+}
+
+.timeline li:not(:last-child) {
+  overflow: hidden
+}
+
+.timeline .tl-text {
+  grid-column: 3;
+  grid-row: 1;
+  font: 400 18px/1.35 var(--display);
+  color: var(--fg)
+}
+
+/* a programme with no times: dots and words only, centred */
+.timeline.no-times li {
+  grid-template-columns: 22px minmax(0, 1fr)
+}
+
+.timeline.no-times .tl-time {
+  display: none
+}
+
+.timeline.no-times .tl-dot {
+  grid-column: 1
+}
+
+.timeline.no-times .tl-text {
+  grid-column: 2
+}
+
+@media (forced-colors:active) {
+  .timeline .tl-dot {
+    border-color: CanvasText
+  }
+
+  .timeline li:not(:last-child) .tl-dot::after,
+  .notes li::before {
+    background: CanvasText
+  }
+}
+
+/* fill the page: after growing, a short schedule spreads its rows down the page */
+body.paged.pf-fit:not(.lay-scroll) .page[data-pg="schedule"] .pg-inner>.g-sec {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-block: 0
+}
+
+body.paged.pf-fit:not(.lay-scroll) .page[data-pg="schedule"] .timeline {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  max-height: 640px;
+  justify-content: center
+}
+
+body.paged.pf-fit:not(.lay-scroll) .page[data-pg="schedule"] .timeline li:not(:last-child) {
+  flex: 1 0 auto;
+  max-height: 100px
+}
+
+/* the pages fit the screen exactly: the language switch's room at the top mustn't push the page down and make it
+   scroll (a scrollbar on Windows would then narrow the screen and cut off the right edge) */
+body.paged {
+  display: flow-root
+}
+
+body.paged h1.vh {
+  position: fixed;
+  top: 0;
+  left: 0
 }

@@ -120,13 +120,16 @@
                     aria-controls="sec7"><span class="sec-title">Schedule and notes</span></button></h2>
               </legend>
               <div class="sec-body" id="sec7">
-                <p class="hint">A programme, or notes like parking. <button type="button" class="info"
-                    aria-expanded="false" aria-controls="i-extras" aria-label="More about schedule and notes">i</button>
-                </p>
-                <p class="more" id="i-extras" hidden>For example "10:00 AM · Akad nikah" or "No boxed gifts, please".
-                  The time is optional.</p>
-                <div class="extras-list" id="extrasList"></div>
-                <div><button type="button" class="btn sm ghost" id="addExtra">Add a line</button></div>
+                <h3 class="sub-h" id="schedLbl">Schedule</h3>
+                <p class="hint">The programme, in order, such as "10:00 AM · Akad nikah". With pages, it gets a page of
+                  its own.</p>
+                <div class="extras-list" id="extrasList" role="group" aria-labelledby="schedLbl"></div>
+                <div><button type="button" class="btn sm ghost" id="addExtra">Add to the schedule</button></div>
+                <h3 class="sub-h" id="notesLbl">Good to know</h3>
+                <p class="hint">Parking, gifts, a prayer room, anything guests should know. With pages, these sit under
+                  the date and venue.</p>
+                <div class="extras-list" id="notesList" role="group" aria-labelledby="notesLbl"></div>
+                <div><button type="button" class="btn sm ghost" id="addNote">Add a note</button></div>
               </div>
             </fieldset>
             <fieldset data-adv>
@@ -419,13 +422,19 @@
                   <div class="vp-grid" id="viewGrid"></div>
                   <p class="hint vp-help" id="viewHelp"></p>
                 </div>
+                <div class="view-pick" id="fitPick" role="radiogroup" aria-labelledby="fitLbl"
+                  aria-describedby="fitHelp">
+                  <p class="f-lbl" id="fitLbl">Where the words sit on each page</p>
+                  <div class="vp-grid fit-grid" id="fitGrid"></div>
+                  <p class="hint vp-help" id="fitHelp"></p>
+                </div>
                 <div class="opt-list">
                   <label class="chk"><input type="checkbox" id="countdownOn"> Countdown to the day</label>
                   <label class="chk"><input type="checkbox" id="wishesOn"> Wishes wall: guests leave a few kind
                     words <button type="button" class="info" aria-expanded="false" aria-controls="i-wishes"
                       aria-label="More about the wishes wall">i</button></label>
                   <p class="more" id="i-wishes" hidden>Everyone with a link can read them. You can hide or delete any
-                    wish on the Guests tab.</p>
+                    wish on the On the day tab.</p>
                 </div>
               </div>
             </fieldset>

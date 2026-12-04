@@ -2,7 +2,7 @@
    Values are strings, or functions for wording that includes a number or a name. */
 const W = {
   en: {
-    hintTap: "Tap to continue", hintScroll: "Scroll down for more", fitFull: "See it full size", fitBack: "Fit to screen", pages: "Pages", pgCard: "Invitation", pgDetails: "Details", pgSchedule: "Schedule", pgPhotos: "Photos", pgReply: "RSVP", pgWishes: "Wishes",
+    hintTap: "Tap to continue", hintScroll: "Scroll down for more", fitFull: "See it full size", fitBack: "Fit to screen", pages: "Pages", pgCard: "Invitation", pgDetails: "Details", pgSchedule: "Schedule", pgPhotos: "Photos", pgReply: "RSVP", pgWishes: "Wishes", goodToKnow: "Good to know",
     next: "Next page", prev: "Previous page", pageOf: (a, b) => `Page ${a} of ${b}`, swipe: "Swipe or use the arrows to turn the page",
     days: "Days", hours: "Hours", mins: "Minutes", secs: "Seconds", toGo: (n) => (n === 1 ? "1 day to go" : `${n} days to go`), today: "It's today!",
     countTitle: "Counting down", wishTitle: "Guestbook", wishIntro: "Leave a few kind words for the hosts.",
@@ -28,7 +28,7 @@ const W = {
     play: "Play music", pause: "Pause music",
   },
   ms: {
-    hintTap: "Tekan untuk teruskan", hintScroll: "Tatal ke bawah untuk lagi", fitFull: "Lihat saiz penuh", fitBack: "Muat ke skrin", pages: "Halaman", pgCard: "Jemputan", pgDetails: "Majlis", pgSchedule: "Atur cara", pgPhotos: "Galeri", pgReply: "RSVP", pgWishes: "Ucapan",
+    hintTap: "Tekan untuk teruskan", hintScroll: "Tatal ke bawah untuk lagi", fitFull: "Lihat saiz penuh", fitBack: "Muat ke skrin", pages: "Halaman", pgCard: "Jemputan", pgDetails: "Majlis", pgSchedule: "Atur cara", pgPhotos: "Galeri", pgReply: "RSVP", pgWishes: "Ucapan", goodToKnow: "Untuk makluman",
     next: "Halaman seterusnya", prev: "Halaman sebelumnya", pageOf: (a, b) => `Halaman ${a} daripada ${b}`, swipe: "Leret atau tekan anak panah untuk selak halaman",
     days: "Hari", hours: "Jam", mins: "Minit", secs: "Saat", toGo: (n) => `${n} hari lagi`, today: "Hari ini!",
     countTitle: "Menghitung hari", wishTitle: "Buku tetamu", wishIntro: "Tinggalkan ucapan untuk tuan rumah.",
@@ -54,7 +54,7 @@ const W = {
     play: "Main muzik", pause: "Jeda muzik",
   },
   zh: {
-    hintTap: "点击继续", hintScroll: "向下滑动查看更多", fitFull: "查看原尺寸", fitBack: "适合屏幕", pages: "页面", pgCard: "请柬", pgDetails: "详情", pgSchedule: "流程", pgPhotos: "相册", pgReply: "回复", pgWishes: "祝福",
+    hintTap: "点击继续", hintScroll: "向下滑动查看更多", fitFull: "查看原尺寸", fitBack: "适合屏幕", pages: "页面", pgCard: "请柬", pgDetails: "详情", pgSchedule: "流程", pgPhotos: "相册", pgReply: "回复", pgWishes: "祝福", goodToKnow: "温馨提示",
     next: "下一页", prev: "上一页", pageOf: (a, b) => `第${a}页，共${b}页`, swipe: "滑动或点击箭头翻页",
     days: "天", hours: "时", mins: "分", secs: "秒", toGo: (n) => `还有${n}天`, today: "就是今天！",
     countTitle: "倒数", wishTitle: "留言簿", wishIntro: "给主人家留下几句祝福吧。",
@@ -80,7 +80,7 @@ const W = {
     play: "播放音乐", pause: "暂停音乐",
   },
   ta: {
-    hintTap: "தொடர தட்டவும்", hintScroll: "மேலும் காண கீழே உருட்டவும்", fitFull: "முழு அளவில் பார்", fitBack: "திரைக்கு ஏற்ப", pages: "பக்கங்கள்", pgCard: "அழைப்பு", pgDetails: "விவரங்கள்", pgSchedule: "நிகழ்ச்சி நிரல்", pgPhotos: "புகைப்படங்கள்", pgReply: "பதில்", pgWishes: "வாழ்த்துகள்",
+    hintTap: "தொடர தட்டவும்", hintScroll: "மேலும் காண கீழே உருட்டவும்", fitFull: "முழு அளவில் பார்", fitBack: "திரைக்கு ஏற்ப", pages: "பக்கங்கள்", pgCard: "அழைப்பு", pgDetails: "விவரங்கள்", pgSchedule: "நிகழ்ச்சி நிரல்", pgPhotos: "புகைப்படங்கள்", pgReply: "பதில்", pgWishes: "வாழ்த்துகள்", goodToKnow: "தெரிந்துகொள்ள வேண்டியவை",
     next: "அடுத்த பக்கம்", prev: "முந்தைய பக்கம்", pageOf: (a, b) => `பக்கம் ${a} / ${b}`, swipe: "பக்கத்தைப் புரட்ட ஸ்வைப் செய்யவும் அல்லது அம்புகளைத் தட்டவும்",
     days: "நாட்கள்", hours: "மணி", mins: "நிமிடம்", secs: "வினாடி", toGo: (n) => `இன்னும் ${n} நாட்கள்`, today: "இன்றுதான்!",
     countTitle: "நாட்கள் எண்ணிக்கை", wishTitle: "வாழ்த்துப் புத்தகம்", wishIntro: "விருந்தளிப்பவர்களுக்கு சில அன்பான வார்த்தைகளை எழுதுங்கள்.",

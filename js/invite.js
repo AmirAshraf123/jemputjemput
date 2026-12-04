@@ -6,7 +6,7 @@ import { sb, $, toast } from "./sb.js";
 import { playFall, bloom } from "./effects.js";
 import { words } from "./words.js";
 import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, useWishes, renderWishes, buildBook, relabel, refreshBook, fitCover, go, flipping } from "./invite-pages.js";
-import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName } from "./card.js";
+import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName, scheduleOf, notesOf } from "./card.js";
 
 const params = new URLSearchParams(location.search);
 const parts = location.hash.slice(1).split("/");
@@ -55,7 +55,7 @@ if (embedded) startEmbedded(); else await start();
    pages changes, the page starts afresh (the editor sends the invitation again when it says it's ready). */
 function startEmbedded() {
   let shape = "";
-  const shapeOf = (x) => { const d = cleanDetails(x.details); return JSON.stringify([d.view, d.opening, d.lang2 ? 1 : 0, d.gallery.length > 0, d.wishes, d.extras.some((e) => e.text.trim() || e.time.trim())]); };
+  const shapeOf = (x) => { const d = cleanDetails(x.details); return JSON.stringify([d.view, d.opening, d.lang2 ? 1 : 0, d.gallery.length > 0, d.wishes, scheduleOf(d).length > 0]); };
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || e.source !== window.parent) return;
     if (e.data?.type === "jemput:go") { go(e.data.page, { focus: false }); return; }   // the editor is changing that page
@@ -189,7 +189,7 @@ function renderDetails() {
         <div class="links">${mapLink(e) ? `<a class="btn ghost sm" href="${mapLink(e)}" target="_blank" rel="noopener">${w("maps")}<span class="vh">: ${esc(e.name)}</span></a>` : ""}
           ${e.date ? `<a class="btn ghost sm" href="${calLink(d, e)}" target="_blank" rel="noopener">${w("cal")}<span class="vh">: ${esc(e.name)}</span></a>` : ""}</div>
       </section>`).join("")
-      + (d.dress ? `<dl class="ev-dress"><dt>${w("dress")}</dt><dd>${esc(T("dress"))}</dd></dl>` : "");
+      + (d.dress ? `<dl class="ev-dress"><dt>${w("dress")}</dt><dd>${esc(T("dress"))}</dd></dl>` : "") + notesHTML(d);
     return;
   }
   $("details").innerHTML = `<dl>
@@ -199,7 +199,14 @@ function renderDetails() {
       ${d.dress ? `<dt>${w("dress")}</dt><dd>${esc(T("dress"))}</dd>` : ""}
     </dl>
     <div class="links">${map ? `<a class="btn ghost sm" href="${map}" target="_blank" rel="noopener">${w("maps")}</a>` : ""}
-    ${d.date ? `<a class="btn ghost sm" href="${calLink(d)}" target="_blank" rel="noopener">${w("cal")}</a>` : ""}</div>`;
+    ${d.date ? `<a class="btn ghost sm" href="${calLink(d)}" target="_blank" rel="noopener">${w("cal")}</a>` : ""}</div>` + notesHTML(d);
+}
+/** With pages, the notes (parking, gifts…) sit under the details; on a single card they're already on the card. */
+function notesHTML(d) {
+  const list = notesOf(d); if (d.view === "card" || !list.length) return "";
+  const second = lang && lang === d.lang2;
+  return `<section class="notes" aria-labelledby="notesH"><h3 id="notesH">${esc(w("goodToKnow"))}</h3>
+    <ul>${list.map((x) => `<li>${esc(second ? translated(x.text, x.tr, d).text : x.text)}</li>`).join("")}</ul></section>`;
 }
 function render() {
   renderCard();

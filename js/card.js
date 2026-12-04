@@ -602,10 +602,13 @@ export function cleanDetails(d) {
   }
   if (!(out.opening in OPENINGS)) out.opening = "none";
   if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(mp3|m4a|aac)$/.test(out.music)) out.music = "";
-  out.extras = (Array.isArray(d.extras) ? d.extras : []).slice(0, 8).map((x) => ({
-    time: String(x?.time ?? "").slice(0, 24), text: String(x?.text ?? "").slice(0, 120),
-    ...(cleanTr(x?.tr, 160) ? { tr: cleanTr(x.tr, 160) } : {}),
-  }));
+  // each line is part of the schedule ("s") or a note such as parking ("n"); older lines with no time were notes
+  out.extras = (Array.isArray(d.extras) ? d.extras : []).slice(0, MAX_SCHEDULE + MAX_NOTES).map((x) => {
+    const time = String(x?.time ?? "").slice(0, 24), text = String(x?.text ?? "").slice(0, 120);
+    return { time, text, k: x?.k === "n" || x?.k === "s" ? x.k : (time.trim() ? "s" : "n"), ...(cleanTr(x?.tr, 160) ? { tr: cleanTr(x.tr, 160) } : {}) };
+  });
+  // where the words sit on the pages after the cover: from the top, in the middle, or enlarged to fill the page
+  out.pageFit = d.pageFit in PAGE_FITS ? d.pageFit : "middle";
   const keys = Object.keys(SECTIONS);
   out.order = [...new Set((Array.isArray(d.order) ? d.order : []).filter((k) => keys.includes(k)))];
   for (const k of keys) if (!out.order.includes(k)) out.order.push(k);   // sections added later go at the end
@@ -672,6 +675,17 @@ export const VIEW_HELP = {
   slide: "Pages glide sideways, one after another.",
 };
 export const MAX_GALLERY = 12;
+export const MAX_SCHEDULE = 8, MAX_NOTES = 6;
+/** The programme (lines with kind "s") and the notes like parking (kind "n"), each in the host's order. */
+export const scheduleOf = (d) => d.extras.filter((x) => x.k === "s" && (x.text.trim() || x.time.trim()));
+export const notesOf = (d) => d.extras.filter((x) => x.k === "n" && x.text.trim());
+/** Where the words sit on each page after the cover. */
+export const PAGE_FITS = { top: "From the top", middle: "In the middle", fit: "Fill the page" };
+export const PAGE_FIT_HELP = {
+  top: "Each page starts at the top, under its title.",
+  middle: "The title and the words sit together in the middle of the page.",
+  fit: "The words grow (or shrink a little) to fill the page, so short pages don't look empty.",
+};
 /** When the (first) event starts, as a time: dates are Malaysia and Singapore time (UTC+8), like the calendar links. */
 export function startsAt(d) {
   const e = mainEvent(d);

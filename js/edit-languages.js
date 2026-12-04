@@ -36,7 +36,8 @@ function trItems() {
     if (f.k === "name2") { if (occ.two) label = "Second name"; else { label = occ.l2.replace(/ \(optional\)$/, ""); auto = true; optional = false; } }
     items.push({ id: f.k, label, auto, optional, area: f.area, src, saved: d.tr[f.k] });
   }
-  d.extras.forEach((x, i) => { if (x.text.trim()) items.push({ id: "x" + i, label: `Extra line ${i + 1}`, auto: true, src: x.text, saved: x.tr }); });
+  let ns = 0, nn = 0;
+  d.extras.forEach((x, i) => { const n = x.k === "n" ? ++nn : ++ns; if (x.text.trim()) items.push({ id: "x" + i, label: x.k === "n" ? `Note ${n}` : `Schedule item ${n}`, auto: true, src: x.text, saved: x.tr }); });
   eventsOf(d).forEach((e, i) => { if (e.name.trim()) items.push({ id: "ev-" + e.id, label: `Event ${i + 1}`, auto: true, src: e.name, saved: e.tr }); });
   return items;
 }

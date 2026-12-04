@@ -1,7 +1,7 @@
 // The guest page's extra parts: a countdown, the schedule, a photo gallery and the wishes wall,
 // and the page layouts (flip, slide, stack, stories, scroll), where the invitation becomes pages.
 import { sb, $ } from "./sb.js";
-import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb, pageOrnamentHTML, pageBandCSS, finishLine } from "./card.js";
+import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb, pageOrnamentHTML, pageBandCSS, finishLine, scheduleOf } from "./card.js";
 import { stickerImage } from "./stickers.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,7 +23,8 @@ export function renderCountdown(host) {
   const box = document.createElement("div");
   box.className = "countdown";
   box.setAttribute("role", "group"); box.setAttribute("aria-label", w("countTitle"));
-  host.append(box);
+  const notes = host.querySelector(":scope > .notes");   // the countdown goes after the date and place, before the notes
+  notes ? host.insertBefore(box, notes) : host.append(box);
   const draw = () => {
     const ms = at - Date.now();
     if (ms <= 0) { box.innerHTML = `<p class="cd-today">${esc(w("today"))}</p>`; clearInterval(tick); return; }
@@ -42,11 +43,12 @@ export function renderCountdown(host) {
 /* ---------- schedule (the card's extra lines, as a timeline) ---------- */
 export function renderSchedule(el) {
   const d = cleanDetails(ctx.inv().details), second = ctx.lang() === d.lang2 && d.lang2;
-  const rows = d.extras.filter((x) => x.text.trim() || x.time.trim());
+  const rows = scheduleOf(d);
   el.hidden = !rows.length;
   if (!rows.length) return false;
   const text = (x) => (second ? translated(x.text, x.tr, d).text : x.text);
-  el.innerHTML = `<ol class="timeline">${rows.map((x) => `<li class="rv">${x.time.trim() ? `<span class="tl-time">${esc(x.time)}</span>` : ""}<span class="tl-text">${esc(text(x))}</span></li>`).join("")}</ol>`;
+  const timed = rows.some((x) => x.time.trim());
+  el.innerHTML = `<ol class="timeline${timed ? "" : " no-times"}">${rows.map((x) => `<li class="rv"><span class="tl-time">${esc(x.time)}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text">${esc(text(x))}</span></li>`).join("")}</ol>`;
   return true;
 }
 
@@ -271,6 +273,7 @@ export function buildBook(parts, extras, kind = "flip") {
   pages.at(-1).querySelector(".pg-inner").append(extras.foot);
   applyPalette();
   relabel();
+  applyFit();
   if (layout === "scroll") return setupScroll();
 
   book.querySelector(".pg-prev").onclick = () => go(cur - 1);
@@ -298,9 +301,9 @@ export function buildBook(parts, extras, kind = "flip") {
     book.querySelector(".pg-zoom").focus();
   });
   let t = 0;
-  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitCover, 120); });
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { fitCover(); fitPage(pages[cur]); }, 120); });
   $("card").addEventListener("load", () => fitCover(), true);   // the photo arriving changes the height
-  document.fonts?.ready.then(() => fitCover());                // so do the card's fonts
+  document.fonts?.ready.then(() => { fitCover(); fitPage(pages[cur]); });                // so do the card's fonts
   fitCover();
 }
 
@@ -463,6 +466,7 @@ export function go(i, { focus = true } = {}) {
     busy = false;
   };
   to.classList.add("on");
+  fitPage(to);
   if (focus) to.querySelector("h2")?.focus({ preventScroll: true });
   if (layout === "stack") { restackDuring(i, fwd, from); }
   if (reduceMotion) { from.classList.add("fade-out"); setTimeout(finish, 160); return true; }
@@ -489,4 +493,29 @@ function restackDuring(i, fwd, from) {
 }
 export const flipping = () => !!book;
 /** After the invitation changes (in the editor's live preview): colours, labels and the cover's fit. */
-export function refreshBook() { if (!book) return; applyPalette(); relabel(); }
+export function refreshBook() { if (!book) return; applyPalette(); relabel(); applyFit(); }
+
+/* ---------- where the words sit on each page: top, middle, or enlarged to fill it ---------- */
+const FITS = ["top", "middle", "fit"];
+function applyFit() {
+  const f = cleanDetails(ctx.inv().details).pageFit;
+  document.body.classList.remove(...FITS.map((x) => "pf-" + x));
+  document.body.classList.add("pf-" + f);
+  pages.forEach((p) => fitPage(p));
+}
+/** "Fill the page": the details and the schedule grow until they fill the page (or shrink a little so they fit without scrolling). */
+const FILL = ["details", "schedule"];
+function fitPage(p) {
+  if (!p || p.dataset.pg === "card" || !paged()) return;
+  const body = p.querySelector(".pg-inner > .details, .pg-inner > .g-sec"), inner = p.querySelector(".pg-inner");
+  if (!body) return;
+  body.style.zoom = "";
+  if (!document.body.classList.contains("pf-fit") || !FILL.includes(p.dataset.pg) || p.hidden || !inner.clientHeight) return;
+  // find the biggest size that still fits, between 80% and 135%
+  const fits = (z) => { body.style.zoom = z; return inner.scrollHeight <= inner.clientHeight + 1; };
+  let lo = 0.8, hi = 1.35;
+  if (fits(hi)) return;
+  if (!fits(lo)) { body.style.zoom = ""; return; }   // too much to fit at all: normal size, and the page scrolls
+  for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+  body.style.zoom = lo.toFixed(3);
+}

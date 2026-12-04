@@ -18,7 +18,7 @@ import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
   cardHTML, thumbHTML, FOILS, FILTERS, LANGS, TR_FIELDS, translated, langSwitchHTML, photoUrl, watchPhotos, fmtDate, OCCASIONS, occasionOf, inviteLine, initialsFor, ensureFonts,
   CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
-  VIEWS, VIEW_HELP,
+  VIEWS, VIEW_HELP, MAX_SCHEDULE, MAX_NOTES,
 } from "./card.js";
 
 if (!isConfigured) showSetupNotice();
@@ -299,31 +299,42 @@ function fillCustomise() { renderExtras(); renderSectionList(); fillLangs(); fil
 
 function renderExtras() {
   const list = inv.details.extras;
-  $("extrasList").innerHTML = list.map((x, i) => `<div class="extra-row">
-      <label class="f extra-time"><span class="vh">Time for line ${i + 1}</span><input id="xTime${i}" data-x="time" data-i="${i}" maxlength="24" placeholder="Time (optional)" value="${esc(x.time)}"></label>
-      <label class="f extra-text"><span class="vh">Line ${i + 1}</span><input id="xText${i}" data-x="text" data-i="${i}" maxlength="120" placeholder="e.g. Akad nikah" value="${esc(x.text)}"></label>
-      <button type="button" class="btn sm ghost" data-xdel="${i}" aria-label="Remove line ${i + 1}">Remove</button></div>`).join("")
-    || `<p class="hint">No extra lines yet.</p>`;
-  $("addExtra").disabled = list.length >= 8;
-  $("addExtra").textContent = list.length >= 8 ? "Up to 8 lines" : "Add a line";
+  const sched = list.map((x, i) => [x, i]).filter(([x]) => x.k === "s"), notes = list.map((x, i) => [x, i]).filter(([x]) => x.k === "n");
+  $("extrasList").innerHTML = sched.map(([x, i], n) => `<div class="extra-row">
+      <label class="f extra-time"><span class="vh">Time for schedule item ${n + 1}</span><input id="xTime${i}" data-x="time" data-i="${i}" maxlength="24" placeholder="Time, e.g. 10:00 AM" value="${esc(x.time)}"></label>
+      <label class="f extra-text"><span class="vh">Schedule item ${n + 1}</span><input id="xText${i}" data-x="text" data-i="${i}" maxlength="120" placeholder="e.g. Akad nikah" value="${esc(x.text)}"></label>
+      <button type="button" class="btn sm ghost" data-xdel="${i}" aria-label="Remove schedule item ${n + 1}">Remove</button></div>`).join("")
+    || `<p class="hint">Nothing in the schedule yet.</p>`;
+  $("notesList").innerHTML = notes.map(([x, i], n) => `<div class="extra-row note-row">
+      <label class="f extra-text"><span class="vh">Note ${n + 1}</span><input id="xText${i}" data-x="text" data-i="${i}" maxlength="120" placeholder="e.g. Free parking at basement 2" value="${esc(x.text)}"></label>
+      <button type="button" class="btn sm ghost" data-xdel="${i}" aria-label="Remove note ${n + 1}">Remove</button></div>`).join("")
+    || `<p class="hint">No notes yet.</p>`;
+  const fullS = sched.length >= MAX_SCHEDULE, fullN = notes.length >= MAX_NOTES;
+  $("addExtra").disabled = fullS; $("addExtra").textContent = fullS ? `Up to ${MAX_SCHEDULE} items` : "Add to the schedule";
+  $("addNote").disabled = fullN; $("addNote").textContent = fullN ? `Up to ${MAX_NOTES} notes` : "Add a note";
 }
-$("extrasList").addEventListener("input", (e) => {
-  const t = e.target; if (!t.dataset.x) return;
-  const extras = inv.details.extras.map((x) => ({ ...x }));
-  extras[+t.dataset.i][t.dataset.x] = t.value;
-  inv.details = cleanDetails({ ...inv.details, extras }); queueSave();
-});
-$("extrasList").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-xdel]"); if (!b) return;
-  const extras = inv.details.extras.filter((_, i) => i !== +b.dataset.xdel);
-  inv.details = cleanDetails({ ...inv.details, extras }); renderExtras(); queueSave();
-  $("addExtra").focus();
-});
-$("addExtra").addEventListener("click", () => {
-  inv.details = cleanDetails({ ...inv.details, extras: [...inv.details.extras, { time: "", text: "" }] });
+for (const id of ["extrasList", "notesList"]) {
+  $(id).addEventListener("input", (e) => {
+    const t = e.target; if (!t.dataset.x) return;
+    const extras = inv.details.extras.map((x) => ({ ...x }));
+    extras[+t.dataset.i][t.dataset.x] = t.value;
+    inv.details = cleanDetails({ ...inv.details, extras }); queueSave();
+  });
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("[data-xdel]"); if (!b) return;
+    const gone = inv.details.extras[+b.dataset.xdel];
+    const extras = inv.details.extras.filter((_, i) => i !== +b.dataset.xdel);
+    inv.details = cleanDetails({ ...inv.details, extras }); renderExtras(); queueSave();
+    $(gone?.k === "n" ? "addNote" : "addExtra").focus();
+  });
+}
+function addLine(k) {
+  inv.details = cleanDetails({ ...inv.details, extras: [...inv.details.extras, { time: "", text: "", k }] });
   renderExtras(); queueSave();
-  $("xText" + (inv.details.extras.length - 1))?.focus();
-});
+  $((k === "s" ? "xTime" : "xText") + (inv.details.extras.length - 1))?.focus();
+}
+$("addExtra").addEventListener("click", () => addLine("s"));
+$("addNote").addEventListener("click", () => addLine("n"));
 
 const GRIP = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></g></svg>';
 /* Each part's own settings: a colour swatch on the row, and a "Style" panel with its font and anything else it has. */
