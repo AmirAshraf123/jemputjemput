@@ -167,12 +167,14 @@ export function renderWishes(el) {
     e.preventDefault(); keep();
     const name = $("wName").value.trim(), msg = $("wMsg").value.trim(), err = $("wErr"), link = ctx.link();
     err.hidden = true; $("wOk").textContent = "";
-    if (!name) { err.textContent = w("errName"); err.hidden = false; $("wName").focus(); return; }
-    if (!msg) { err.textContent = w("wishMsg"); err.hidden = false; $("wMsg").focus(); return; }
+    for (const id of ["wName", "wMsg"]) $(id).removeAttribute("aria-invalid");
+    const bad = (id, text) => { err.textContent = text; err.hidden = false; $(id).setAttribute("aria-invalid", "true"); $(id).setAttribute("aria-errormessage", "wErr"); $(id).focus(); };
+    if (!name) return bad("wName", w("errName"));
+    if (!msg) return bad("wMsg", w("wishMsg"));
     if (ctx.preview || !link) return;
-    $("wSend").disabled = true;
+    $("wSend").disabled = true; $("wSend").setAttribute("aria-busy", "true");
     const { data, error } = await sb.rpc("submit_wish", { p_kind: link.kind, p_token: link.token, p_name: name, p_message: msg });
-    $("wSend").disabled = false;
+    $("wSend").disabled = false; $("wSend").removeAttribute("aria-busy");
     if (error) {
       err.textContent = /Too many|Lots of|full/.test(error.message) ? error.message : w("wishErr");
       err.hidden = false; return;
@@ -243,8 +245,8 @@ export function buildBook(parts, extras, kind = "flip") {
   book = document.createElement("div");
   book.className = "book";
   book.innerHTML = `${layout === "stories" ? '<nav class="story-bar"></nav>' : ""}<div class="pages"></div>
-    <button type="button" class="pg-arrow pg-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
-    <button type="button" class="pg-arrow pg-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
+    <button type="button" class="pg-arrow pg-prev" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
+    <button type="button" class="pg-arrow pg-next" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh"></span></button>
     <p class="vh" id="pgLive" aria-live="polite"></p>`;
   const bar = document.createElement("nav");
   bar.className = "pg-bar";
@@ -292,7 +294,7 @@ export function buildBook(parts, extras, kind = "flip") {
   // the cover shrinks a tall card to fit the screen; a button shows it full size
   book.querySelector(".pg-zoom").addEventListener("click", () => {
     fullSize = !fullSize; fitCover();
-    if (!fullSize) pages[0].scrollTop = 0;
+    if (!fullSize) pages[0].querySelector(".pg-inner").scrollTop = 0;
     book.querySelector(".pg-zoom").focus();
   });
   let t = 0;
@@ -345,19 +347,20 @@ function applyLooks() {
   const d = cleanDetails(ctx.inv().details), bg = cleanStyle(ctx.inv().style).bg;
   for (const p of pages) {
     const look = d.pages[p.dataset.pg] || {};
-    p.querySelectorAll(":scope > .pg-deco").forEach((x) => x.remove());
+    p.querySelector(":scope > .pg-decos")?.remove();
     if (look.bg) {
       // the picture shows through a veil of the page's own colour, so the words stay readable
       const veil = `rgba(${hexRgb(bg)},${(1 - look.show / 100).toFixed(2)})`;
       p.style.background = `linear-gradient(${veil},${veil}),url("${photoUrl({ path: look.bg })}") center/cover`;
     } else p.style.background = "";
-    if (look.deco) for (const c of ["tl", "br"]) {
-      const img = document.createElement("img");
-      img.className = "pg-deco " + c; img.alt = ""; img.src = stickerImage(look.deco).replace(/^url\('|'\)$/g, "");   // a CSS url(...) → the picture itself
-      img.setAttribute("aria-hidden", "true");
-      p.prepend(img);
-    }
+    // decorations stay put on the page while its words scroll underneath
+    if (look.decos?.length) p.insertAdjacentHTML("afterbegin", decosHTML(look.decos));
   }
+}
+/** The decorations on a page, placed where the host put them. (Also used by the editor's page designer.) */
+export function decosHTML(decos) {
+  return `<div class="pg-decos" aria-hidden="true">${decos.map((o) => `<img class="pg-deco" alt="" src="${stickerImage(o.key).replace(/^url\('|'\)$/g, "")}"
+    style="left:${o.x}%;top:${o.y}%;width:${o.w}%;transform:translate(-50%,-50%) rotate(${o.r}deg)${o.flip ? " scaleX(-1)" : ""}">`).join("")}</div>`;
 }
 let fullSize = false;
 /** Shrinks the card on the cover so all of it shows without scrolling (unless the guest asked for full size).
@@ -369,7 +372,7 @@ export function fitCover() {
   card.style.transform = ""; card.style.marginBottom = "";
   btn.hidden = false;                                       // measure with room for the button underneath
   btn.textContent = fullSize ? w("fitBack") : w("fitFull");
-  const over = page.querySelector(".pg-inner").scrollHeight - page.clientHeight, h = card.offsetHeight;
+  const inner = page.querySelector(".pg-inner"), over = inner.scrollHeight - inner.clientHeight, h = card.offsetHeight;
   const fit = over > 2 && h ? Math.max(0.45, (h - over - 2) / h) : 1;
   if (!fullSize && fit < 1) {
     card.style.transform = `scale(${fit.toFixed(4)})`;
@@ -430,7 +433,7 @@ export function go(i, { focus = true } = {}) {
   }
   const from = pages[cur], fwd = i > cur;
   cur = i;
-  to.hidden = false; to.inert = false; to.removeAttribute("aria-hidden"); to.scrollTop = 0;
+  to.hidden = false; to.inert = false; to.removeAttribute("aria-hidden"); to.querySelector(".pg-inner").scrollTop = 0;
   from.inert = true;
   mark(i);
   $("pgLive").textContent = `${w(LABEL[to.dataset.pg])}. ${w("pageOf", i + 1, pages.length)}`;

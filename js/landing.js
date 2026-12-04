@@ -53,23 +53,29 @@ setupShowcase();
 if (!isConfigured) showSetupNotice();
 
 // Already signed in? Offer the way back in.
-sb.auth.getSession().then(({ data: { session } }) => { if (session) { $("goApp").hidden = false; $("goSignin").hidden = true; } });
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (!session) return;
+  $("goApp").hidden = false; $("goSignin").hidden = true;
+  $("heroSignin").innerHTML = `<a class="btn" href="app.html">Go to your invitations</a>`;
+});
 
 // Google sign-in: needs the Google provider turned on in Supabase (README step 6, option A).
-$("google").addEventListener("click", async () => {
-  const btn = $("google"), note = $("signinNote");
-  btn.disabled = true; note.textContent = "Opening Google…";
+// There are two buttons: one at the top of the page, and one in the sign-in panel.
+$("google").addEventListener("click", () => google($("google"), $("signinNote")));
+$("googleTop").addEventListener("click", () => google($("googleTop"), $("topNote")));
+async function google(btn, note) {
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); note.textContent = "Opening Google…";
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: new URL("app.html", location.href).href },
   });
   if (error) {
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
     note.textContent = /not enabled|unsupported provider/i.test(error.message)
       ? "Google sign-in isn't switched on for this site yet. Use your email instead."
       : `Couldn't open Google sign-in: ${error.message}`;
   }
-});
+}
 
 $("signin").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -88,3 +94,9 @@ $("signin").addEventListener("submit", async (e) => {
 
 // arriving here after deleting an account
 if (location.hash === "#deleted") { history.replaceState(null, "", location.pathname); toast("Your account and everything in it has been deleted."); }
+// "Use email instead" goes to the sign-in panel with the email box ready to type in
+$("emailTop")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  $("signinWrap").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  $("email").focus({ preventScroll: true });
+});

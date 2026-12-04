@@ -77,3 +77,11 @@ document.addEventListener("click", function (e) {
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { }); });
 }
+// "Skip to main content": moves focus without touching the address, which on some pages holds the invitation's link
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a.skip"); if (!a) return;
+  e.preventDefault();
+  const main = document.getElementById("main");
+  main?.focus({ preventScroll: true });
+  main?.scrollIntoView({ block: "start" });
+});

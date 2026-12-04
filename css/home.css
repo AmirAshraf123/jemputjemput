@@ -656,3 +656,21 @@
     display: none
   }
 }
+
+/* sign in, near the top */
+.hero-signin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 22px
+}
+
+.hero-signin .btn {
+  min-height: 46px
+}
+
+.hero-signin-note {
+  flex-basis: 100%;
+  margin: 0
+}

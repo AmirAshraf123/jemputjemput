@@ -23,6 +23,7 @@
 </head>
 
 <body class="editor">
+  <a class="skip" href="#main">Skip to main content</a>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="app.html"><img src="img/logo.svg" width="34" height="34" alt=""><b>Jemput</b><span>← all
@@ -36,7 +37,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <h1 class="vh" id="pageTitle">Edit invitation</h1>
     <div id="notFound" class="empty" hidden>This invitation doesn't exist or belongs to another account. <a
         href="app.html">Back to your invitations</a></div>
@@ -439,7 +440,7 @@
               <div class="sec-body" id="sec13">
                 <p class="hint sec-intro" id="pgNote">Give each page guests turn to its own background picture and a
                   decoration in the corners.</p>
-                <ul class="pg-looks" id="pgLooks"></ul>
+                <div class="pg-looks" id="pgLooks"></div>
               </div>
             </fieldset>
             <div class="step-next"><button type="button" class="btn ghost" data-go="style">Back</button><button
@@ -587,6 +588,7 @@
       </div>
       <div class="tablewrap">
         <table>
+          <caption class="vh">Guest list</caption>
           <thead>
             <tr>
               <th>Guest</th>

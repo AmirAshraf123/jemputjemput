@@ -25,6 +25,7 @@
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to main content</a>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="img/logo.svg" width="34" height="34"
@@ -34,11 +35,29 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <section class="hero">
       <div class="hero-text">
         <h1>Invitations with the replies built in</h1>
         <p class="lead">Design it, send each guest their own link on WhatsApp, and watch the RSVPs arrive.</p>
+        <div class="hero-signin" id="heroSignin">
+          <button type="button" class="btn google" id="googleTop">
+            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+              <path fill="#EA4335"
+                d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z" />
+              <path fill="#4285F4"
+                d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" />
+              <path fill="#FBBC05"
+                d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
+              <path fill="#34A853"
+                d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z" />
+            </svg>
+            Continue with Google
+          </button>
+          <a class="btn ghost" href="#signinWrap" id="emailTop">Use email instead</a>
+          <p class="hint hero-signin-note" id="topNote" role="status">Sign in to make and send invitations. No password
+            needed.</p>
+        </div>
         <form class="try" id="try" aria-labelledby="tryTitle">
           <h2 class="try-h" id="tryTitle">Try it now, no account needed</h2>
           <label class="f">Occasion<select id="tOcc"></select></label>
@@ -59,6 +78,33 @@
       <div class="hero-card">
         <div id="sample" aria-label="Your card so far" role="img"></div>
       </div>
+    </section>
+
+    <section class="panel signin-wrap" id="signinWrap" aria-labelledby="signinTitle">
+      <h2 class="sec" id="signinTitle">Sign in to save and send</h2>
+      <p class="hint" id="draftNote" hidden>Your card is kept. It'll be waiting after you sign in.</p>
+      <form class="signin" id="signin">
+        <button type="button" class="btn google" id="google">
+          <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+            <path fill="#EA4335"
+              d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z" />
+            <path fill="#4285F4"
+              d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" />
+            <path fill="#FBBC05"
+              d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
+            <path fill="#34A853"
+              d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z" />
+          </svg>
+          Continue with Google
+        </button>
+        <div class="or"><span>or use your email</span></div>
+        <label class="f" for="email">Email address</label>
+        <div class="row">
+          <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+          <button class="btn" type="submit" id="sendLink">Email me a link</button>
+        </div>
+        <p class="hint" id="signinNote" role="status">No password needed.</p>
+      </form>
     </section>
 
     <section class="steps3" aria-label="How it works">
@@ -147,32 +193,6 @@
       </div>
     </section>
 
-    <section class="panel signin-wrap" id="signinWrap" aria-labelledby="signinTitle">
-      <h2 class="sec" id="signinTitle">Sign in to save and send</h2>
-      <p class="hint" id="draftNote" hidden>Your card is kept. It'll be waiting after you sign in.</p>
-      <form class="signin" id="signin">
-        <button type="button" class="btn google" id="google">
-          <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
-            <path fill="#EA4335"
-              d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z" />
-            <path fill="#4285F4"
-              d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" />
-            <path fill="#FBBC05"
-              d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
-            <path fill="#34A853"
-              d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z" />
-          </svg>
-          Continue with Google
-        </button>
-        <div class="or"><span>or use your email</span></div>
-        <label class="f" for="email">Email address</label>
-        <div class="row">
-          <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
-          <button class="btn" type="submit" id="sendLink">Email me a link</button>
-        </div>
-        <p class="hint" id="signinNote" role="status">No password needed.</p>
-      </form>
-    </section>
     <footer class="site-foot"><span>© 2026 Jemput</span><a href="privacy.html">Privacy policy</a></footer>
   </main>
 

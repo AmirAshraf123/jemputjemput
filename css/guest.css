@@ -819,8 +819,9 @@ body.paged .foot-note {
   align-content: start
 }
 
+/* centred when it fits; when it doesn't, it starts at the top so nothing is cut off above */
 .page[data-pg="card"] .pg-inner {
-  align-content: center
+  align-content: safe center
 }
 
 .pg-head {
@@ -1465,25 +1466,20 @@ body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not
   isolation: isolate
 }
 
-/* tucked into the corners, partly off the page, so they frame the words instead of covering them */
+/* decorations, where the host placed them: a layer over the page's background, under its words */
+.pg-decos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none
+}
+
 .pg-deco {
   position: absolute;
-  z-index: 0;
-  width: min(28%, 120px);
   height: auto;
-  pointer-events: none;
-  opacity: .85
-}
-
-.pg-deco.tl {
-  top: -22px;
-  left: -22px
-}
-
-.pg-deco.br {
-  bottom: -22px;
-  right: -22px;
-  transform: rotate(180deg)
+  opacity: .92
 }
 
 .pg-inner {
@@ -1493,4 +1489,35 @@ body.paged:not(.lay-scroll) .page:not([data-pg="card"]) .pg-inner>.pg-head~ :not
 
 body.paged .page {
   background-color: var(--bg)
+}
+
+/* pages with pages-to-turn: the words scroll inside the page, so the page itself (and its decorations) stays still */
+body.paged:not(.lay-scroll) .page {
+  overflow: hidden
+}
+
+body.paged:not(.lay-scroll) .page>.pg-inner {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain
+}
+
+/* people who ask for less see-through surfaces get solid bars */
+@media (prefers-reduced-transparency:reduce) {
+  .pg-bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none
+  }
+}
+
+/* nothing that gets keyboard focus hides behind the bar at the bottom */
+body.paged:not(.lay-scroll) .page>.pg-inner {
+  scroll-padding-bottom: 24px
+}
+
+html:has(body.lay-scroll) {
+  scroll-padding-bottom: 110px;
+  scroll-padding-top: 60px
 }

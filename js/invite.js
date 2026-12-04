@@ -328,8 +328,16 @@ function evReplies() {
 // the events database update (007) hasn't been run: fall back to one answer for everything
 function missingFn(error) { return /Could not find the function|PGRST202|does not exist/i.test(error?.message || "") || error?.code === "PGRST202"; }
 
-function showError(msg) { const e = $("rErr"); e.textContent = msg; e.hidden = false; }
-function busy(on) { const b = $("rSend"); b.disabled = on; b.textContent = on ? w("sending") : w("send"); }
+// the message is announced, and (when it's about one box) that box is marked as needing a fix and points to it
+function showError(msg, field) {
+  const e = $("rErr"); e.textContent = msg; e.hidden = false;
+  document.querySelectorAll('#rsvp [aria-invalid="true"]').forEach((x) => { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-errormessage"); });
+  if (field && $(field)) {
+    $(field).setAttribute("aria-invalid", "true"); $(field).setAttribute("aria-errormessage", "rErr");
+    $(field).addEventListener("input", () => $(field).removeAttribute("aria-invalid"), { once: true });
+  }
+}
+function busy(on) { const b = $("rSend"); b.disabled = on; b.textContent = on ? w("sending") : w("send"); on ? b.setAttribute("aria-busy", "true") : b.removeAttribute("aria-busy"); }
 
 async function send() {
   if (preview) return;
@@ -358,8 +366,8 @@ async function sendGroup() {
   // spam traps: a hidden box only robots fill in, and replies faster than a person could type
   if ($("rWebsite")?.value) { draft = null; renderRsvp(); return; }
   if (Date.now() - formShownAt < 2500 && !quickOk) { quickOk = true; showError(w("errQuick")); return; }
-  if (!draft.name.trim()) { showError(w("errName")); $("rName").focus(); return; }
-  if (draft.phone.replace(/\D/g, "").length < 8) { showError(w("errPhone")); $("rPhone").focus(); return; }
+  if (!draft.name.trim()) { showError(w("errName"), "rName"); $("rName").focus(); return; }
+  if (draft.phone.replace(/\D/g, "").length < 8) { showError(w("errPhone"), "rPhone"); $("rPhone").focus(); return; }
   if (perEvent && myEv.some((e) => !draft.replies[e.id]?.s)) { showError(w("errEach")); return; }
   busy(true);
   const base = { p_token: groupToken, p_name: draft.name.trim(), p_phone: draft.phone.trim(), p_dietary: draft.dietary.trim(), p_note: draft.note.trim() };
