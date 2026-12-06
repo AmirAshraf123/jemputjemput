@@ -5,7 +5,8 @@
 import { sb, $, toast } from "./sb.js";
 import { playFall, bloom } from "./effects.js";
 import { words } from "./words.js";
-import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, useWishes, renderWishes, buildBook, relabel, refreshBook, fitCover, go, flipping } from "./invite-pages.js";
+import { playOpening, clearOpening } from "./openings.js";
+import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, useWishes, renderWishes, buildBook, relabel, refreshBook, fitCover, go, flipping, editPage } from "./invite-pages.js";
 import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName, scheduleOf, notesOf } from "./card.js";
 
 const params = new URLSearchParams(location.search);
@@ -67,6 +68,8 @@ function startEmbedded() {
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || e.source !== window.parent) return;
     if (e.data?.type === "jemput:go") { go(e.data.page, { focus: false }); return; }   // the editor is changing that page
+    if (e.data?.type === "jemput:replay") { clearOpening(); setupOpening(); return; }   // "Play the opening" in the editor
+    if (e.data?.type === "jemput:edit") { editPage(e.data.page); return; }   // the editor is decorating that page
     if (e.data?.type !== "jemput:show") return;
     const m = e.data;
     if (shape && shape !== shapeOf(m.inv)) { location.reload(); return; }
@@ -431,38 +434,14 @@ function celebrate() {
 function setupOpening() {
   const d = cleanDetails(inv.details);
   if (d.opening === "fade" && !reduceMotion) $("card").classList.add("reveal");
-  if (d.opening !== "envelope") { celebrate(); return; }
-  const st = cleanStyle(inv.style);
-  const ov = document.createElement("div");
-  ov.className = "env-overlay";
-  ov.style.cssText = `--env-bg:${st.bg};--env-inner:${mix(st.bg, st.ink, 0.1)};--env-flap:${mix(st.bg, st.accent, 0.14)};--env-line:${st.frameA};--env-seal:${st.accent};--env-seal-ink:${st.bg}`;
-  ov.innerHTML = `<div class="env-wrap">
-      <p class="env-kicker">${w("kicker")}</p>
-      ${guest?.name ? `<p class="env-for">${esc(w("forName", guest.name))}</p>` : ""}
-      <button type="button" class="env" aria-label="${w("openIt")}">
-        <span class="env-back"></span><span class="env-paper"></span><span class="env-front"></span>
-        <span class="env-flap"></span><span class="env-seal">${esc(initialsFor(d))}</span>
-      </button>
-      <p class="env-hint">${w("tap")}</p>
-    </div>`;
-  document.body.append(ov); document.body.classList.add("env-lock");
-  // While the envelope is showing, the invitation behind it can't be reached, so Tab goes straight to the envelope.
-  const behind = [document.querySelector("main"), document.querySelector(".music-btn"), document.querySelector(".reply-fab")].filter(Boolean);
-  behind.forEach((el) => (el.inert = true));
-  const btn = ov.querySelector(".env");
-  btn.addEventListener("click", () => {
-    music?.play();   // a tap is what allows sound to start on phones
-    if (reduceMotion) return done();
-    ov.classList.add("opening");
-    setTimeout(() => ov.classList.add("leaving"), 750);
-    setTimeout(done, 1300);
-  }, { once: true });
-  function done() {
-    ov.remove(); document.body.classList.remove("env-lock");
-    document.querySelectorAll("[inert]").forEach((el) => (el.inert = false));
-    $("card").classList.add("reveal"); $("card").focus({ preventScroll: true });
-    celebrate();
-  }
+  if (d.opening === "none" || d.opening === "fade") { celebrate(); return; }
+  const names = [d.name1, d.name2].filter((x) => x.trim()).join(" & ");
+  playOpening(d.opening, {
+    card: $("card"), style: inv.style, initials: initialsFor(d), names,
+    kicker: w("kicker"), forName: guest?.name ? w("forName", guest.name) : "",
+    hint: d.opening === "envelope" ? w("tap") : w("tapOpen"), label: w("openIt"),
+    onTap: () => music?.play(),   // a tap is what allows sound to start on phones
+  }).then(() => { $("card").focus({ preventScroll: true }); celebrate(); });
 }
 
 /* ---------- background music: a play/pause button; it never starts by itself ---------- */

@@ -10,8 +10,8 @@ import { setupExport } from "./edit-export.js";
 import { setupPalette } from "./edit-palette.js";
 import { setupGuestPage, fill as fillGuestPage } from "./edit-guestpage.js";
 import { setupWishes, wishList } from "./edit-wishes.js";
-import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview } from "./edit-preview.js";
-import { setupPageLooks, fill as fillPageLooks, pageTarget, addDeco, setTarget } from "./edit-pagelooks.js";
+import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview, replayOpening } from "./edit-preview.js";
+import { setupPageLooks, fill as fillPageLooks, pageTarget, addDeco, setTarget, stopDecorating } from "./edit-pagelooks.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
 import { setupPartStyle, fill as fillPartStyle } from "./edit-partstyle.js";
 import { setupDoor } from "./edit-door.js";
@@ -19,7 +19,7 @@ import { FALLS, playFall, bloom } from "./effects.js";
 import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
   cardHTML, thumbHTML, FOILS, FILTERS, LANGS, TR_FIELDS, translated, langSwitchHTML, photoUrl, watchPhotos, fmtDate, OCCASIONS, occasionOf, inviteLine, initialsFor, ensureFonts,
-  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
+  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, OPENING_HELP, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
   VIEWS, VIEW_HELP, MAX_SCHEDULE, MAX_NOTES,
 } from "./card.js";
 
@@ -121,6 +121,7 @@ function showStep(name, focus = true) {
   }
   fd?.setOn(name === "decorate");   // stickers can be moved on the preview only while decorating
   // the Reveal step is about what guests see, so the preview shows the guest page; decorating needs the card itself
+  if (name !== "decorate") stopDecorating();
   if (name === "reveal") previewMode("guest");
   else if (name === "decorate") setTarget(pageTarget());   // shows the card, or the page being decorated
   else if (!pvPicked) previewMode(defaultPreview());       // Details and Look: whatever guests will see first
@@ -276,7 +277,7 @@ function fillStyle() {
 }
 function fillForm() {
   for (const el of document.querySelectorAll("#designForm [data-k]")) if (el !== document.activeElement) el.value = inv.details[el.dataset.k] ?? "";
-  fillOccasion(); fillStyle(); renderTemplates(); fillPhoto(); fillCustomise(); evUI?.fill();
+  fillOccasion(); fillStyle(); renderTemplates(); fillPhoto(); fillCustomise(); evUI?.fill(); fillOpening();
 }
 
 /* ---------- extra lines, second language, layout, opening and music ---------- */
@@ -302,7 +303,7 @@ function setupCustomise() {
     if (e.target.name !== "finish") return;
     inv.style = cleanStyle({ ...inv.style, finish: e.target.value }, inv.style); fillStyle(); renderTemplates(); queueSave();
   });
-  $("lang1").innerHTML = options(LANGS); $("opening").innerHTML = options(OPENINGS); $("fall").innerHTML = options(FALLS);
+  $("lang1").innerHTML = options(LANGS); renderOpenings(); $("fall").innerHTML = options(FALLS);
 }
 function fillCustomise() { renderExtras(); renderSectionList(); fillLangs(); fillMusic(); $("bloom").checked = inv.details.bloom === "1"; fillGuestPage(); }
 
@@ -1071,6 +1072,36 @@ document.addEventListener("keydown", (e) => {
 
 
 /* ---------- colours from the photo: see edit-palette.js ---------- */
+
+/* ---------- the opening: a tile for each, with a little picture, and a button to play it on the preview ---------- */
+const OP_PICS = {
+  none: '<rect x="14" y="5" width="20" height="30" rx="2"/>',
+  fade: '<rect x="14" y="5" width="20" height="30" rx="2" stroke-dasharray="3 3"/><path d="M8 20h3M37 20h3"/>',
+  envelope: '<rect x="6" y="10" width="36" height="24" rx="2"/><path d="M6 11l18 13 18-13"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/>',
+  gatefold: '<rect x="6" y="5" width="18" height="30" rx="1"/><rect x="24" y="5" width="18" height="30" rx="1"/><circle cx="24" cy="20" r="4.5" fill="currentColor"/>',
+  booklet: '<rect x="16" y="5" width="20" height="30" rx="1"/><path d="M16 5l-8 3v30l8-3"/><path d="M22 20h8"/>',
+  scroll: '<rect x="10" y="12" width="28" height="16"/><rect x="6" y="8" width="36" height="5" rx="2.5" fill="currentColor"/><rect x="6" y="27" width="36" height="5" rx="2.5" fill="currentColor"/>',
+  curtains: '<path d="M4 5h40"/><path d="M6 6c2 10 2 20 0 29h14c-4-9-4-19 0-29zM42 6c-2 10-2 20 0 29H28c4-9 4-19 0-29z"/>',
+  ribbon: '<rect x="12" y="5" width="24" height="30" rx="1"/><path d="M24 5v30M12 20h24"/><path d="M24 20c-5-6-10-4-8 0 2 3 6 1 8 0 2 1 6 3 8 0 2-4-3-6-8 0z" fill="currentColor"/>',
+};
+function renderOpenings() {
+  $("opGrid").innerHTML = Object.entries(OPENINGS).map(([k, name]) => `<label class="vp-tile op-tile">
+      <input type="radio" name="opening" value="${k}" class="vh-input">
+      <svg class="op-pic" viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${OP_PICS[k]}</svg>
+      <span class="vp-name">${esc(name)}</span></label>`).join("");
+}
+function fillOpening() {
+  const k = cleanDetails(inv.details).opening;
+  document.querySelectorAll('#opGrid input[name="opening"]').forEach((r) => (r.checked = r.value === k));
+  $("opHelp").textContent = OPENING_HELP[k];
+  $("opPlay").hidden = k === "none";
+}
+$("opGrid").addEventListener("change", (e) => {
+  if (e.target.name !== "opening") return;
+  inv.details = cleanDetails({ ...inv.details, opening: e.target.value }); queueSave(); fillOpening();
+  previewMode("guest");   // the preview reloads with the new opening, ready to tap
+});
+$("opPlay").addEventListener("click", () => { previewMode("guest"); replayOpening(); });
 
 /* ---------- movement preview ---------- */
 const fxColours = () => { const st = inv.style; return [st.accent, st.frameA, st.frameB, st.ink].filter((c, i, a) => a.indexOf(c) === i); };

@@ -596,7 +596,17 @@ export function watchPhotos(onAspect) {
 /* ---------- details ---------- */
 /** Parts of the card that can be reordered or hidden. */
 export const SECTIONS = { headline: "Heading", names: "Names", message: "Message", divider: "Divider", when: "Date and time", where: "Venue and address", dress: "Dress code", extras: "Schedule and notes" };
-export const OPENINGS = { none: "Show the card straight away", envelope: "Envelope they tap to open", fade: "Gentle fade-in" };
+export const OPENINGS = { none: "No opening", fade: "Gentle fade-in", envelope: "Envelope", gatefold: "Gate doors", booklet: "Greeting card", scroll: "Scroll", curtains: "Curtains", ribbon: "Ribbon and bow" };
+export const OPENING_HELP = {
+  none: "The invitation shows straight away.",
+  fade: "The card fades gently into view.",
+  envelope: "Guests tap a sealed envelope: the wax seal cracks, the flap lifts, and the card rises out folded in half, then unfolds into place.",
+  gatefold: "Two doors meet over a medallion with your initials. A tap swings them open onto the invitation.",
+  booklet: "The card starts closed, like a greeting card with your initials on the front. A tap opens the cover like a book.",
+  scroll: "A rolled scroll tied with a ribbon. A tap unties it, and the invitation unrolls between the two rolls.",
+  curtains: "Stage curtains with your initials. A tap draws them back to reveal the invitation.",
+  ribbon: "A wrapped cover tied with a ribbon and bow. The bow pops, the ribbon slips off and the cover lifts away.",
+};
 export const DEFAULT_DETAILS = {
   lang1: "en", lang2: "", opening: "none", music: "", fall: "none", bloom: "",
   occasion: "wedding", name1: "", name2: "", headline: "Together with their families",

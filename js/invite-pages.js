@@ -537,3 +537,24 @@ function fitPage(p) {
   for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
   body.style.zoom = lo.toFixed(3);
 }
+
+/* ---------- the editor decorating a page: its stickers are dragged on a layer over this preview ----------
+   While a page is being decorated, its own decorations are hidden here (the editor draws them on top) and
+   where that page is on the screen is sent to the editor whenever it moves or changes size. */
+let editing = "", lastRect = "", rectTimer = 0;
+export function editPage(key) {
+  editing = key || "";
+  for (const p of pages) p.classList.toggle("editing", !!editing && p.dataset.pg === editing);
+  clearInterval(rectTimer); lastRect = "";
+  if (editing) { reportRect(); rectTimer = setInterval(reportRect, 150); }
+  else window.parent.postMessage({ type: "jemput:rect", page: "", rect: null }, location.origin);
+}
+function reportRect() {
+  const p = pages.find((x) => x.dataset.pg === editing);
+  const r = p && !p.hidden && (paged() ? p.classList.contains("on") : true) ? p.getBoundingClientRect() : null;
+  const rect = r && r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+  const sig = JSON.stringify(rect);
+  if (sig === lastRect) return;
+  lastRect = sig;
+  window.parent.postMessage({ type: "jemput:rect", page: editing, rect }, location.origin);
+}

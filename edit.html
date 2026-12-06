@@ -365,7 +365,14 @@
                 <div id="fdTools">
                   <div class="put-on-wrap" id="putOnWrap">
                     <p class="f-lbl" id="putOnLbl">Put stickers on</p>
-                    <div class="put-on" id="putOn" role="group" aria-labelledby="putOnLbl"></div>
+                    <p class="hint po-intro">Every page of your invitation can have its own stickers. Pick one here (or
+                      use the arrows over the preview), then pick a sticker below and drag it into place on the page.
+                    </p>
+                    <div class="po-strip">
+                      <button type="button" class="po-step" id="poPrev"><span aria-hidden="true">‹</span></button>
+                      <div class="put-on" id="putOn" role="group" aria-labelledby="putOnLbl"></div>
+                      <button type="button" class="po-step" id="poNext"><span aria-hidden="true">›</span></button>
+                    </div>
                     <p class="hint pl-why" id="plWhy" hidden>While you put stickers on the card itself, the preview
                       shows
                       the card flat so you can drag them into place. They'll be on the card in every layout.
@@ -459,7 +466,12 @@
                     aria-controls="sec10"><span class="sec-title">Envelope, music and petals</span></button></h2>
               </legend>
               <div class="sec-body" id="sec10">
-                <label class="f">Opening<select id="opening" data-k="opening"></select></label>
+                <div class="view-pick" role="radiogroup" aria-labelledby="opLbl" aria-describedby="opHelp">
+                  <p class="f-lbl" id="opLbl">Opening</p>
+                  <div class="vp-grid op-grid" id="opGrid"></div>
+                  <p class="hint vp-help" id="opHelp"></p>
+                  <button type="button" class="btn ghost" id="opPlay">Play the opening on the preview</button>
+                </div>
                 <div class="adv-block" data-adv>
                   <div class="row fx-row">
                     <label class="f">Falling from the top<select id="fall" data-k="fall"></select></label>
@@ -510,8 +522,15 @@
             <button type="button" class="pv-mode-btn" data-pvmode="guest" aria-pressed="false">Guest page</button>
           </div>
           <div id="pvLang" class="pv-lang pv-card-only"></div>
+          <div class="pv-deco-bar" id="pvDecoBar" hidden>
+            <button type="button" class="po-step" id="pdPrev"><span aria-hidden="true">‹</span></button>
+            <p><span class="pd-k">Decorating</span> <b id="pdName"></b> <span class="pd-n" id="pdCount"></span></p>
+            <button type="button" class="po-step" id="pdNext"><span aria-hidden="true">›</span></button>
+          </div>
           <div class="pv-guest" id="pvGuest" hidden>
-            <div class="pv-phone" id="pvPhone"><iframe id="pvGuestFrame" title="Guest page preview"></iframe></div>
+            <div class="pv-phone" id="pvPhone"><iframe id="pvGuestFrame" title="Guest page preview"></iframe>
+              <div class="pv-decos" id="pvDecos" role="group" hidden></div>
+            </div>
             <p class="hint pv-guest-note">Try it: swipe, tap the bar, switch language. Replies and wishes can't be sent
               from here.</p>
           </div>

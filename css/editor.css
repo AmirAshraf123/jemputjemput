@@ -2582,8 +2582,7 @@ label.btn.disabled {
 
 .pl-panel {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 18px;
+  gap: 8px;
   align-items: start
 }
 
@@ -2649,6 +2648,7 @@ label.btn.disabled {
 
 .pl-d {
   position: absolute;
+  touch-action: none;
   padding: 0;
   border: 0;
   background: none;
@@ -3624,4 +3624,202 @@ nav.tabs button[aria-selected="true"] .tab-n {
 /* keep a field that gets focus clear of the pinned "next step" bar */
 html:has(body.editor) {
   scroll-padding-bottom: 96px
+}
+
+/* the openings: a little picture each */
+.op-grid {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr))
+}
+
+.op-pic {
+  width: 48px;
+  height: 40px;
+  color: var(--muted)
+}
+
+.vp-tile:has(input:checked) .op-pic {
+  color: var(--accent)
+}
+
+#opPlay {
+  margin-top: 8px
+}
+
+#opPlay[hidden] {
+  display: none
+}
+
+/* ---------- Decorate: which page the stickers go on ---------- */
+.po-intro {
+  margin: 0 0 4px
+}
+
+.po-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px
+}
+
+.po-strip .put-on {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 8px;
+  scrollbar-width: thin
+}
+
+.po-tile {
+  position: relative;
+  flex: none;
+  scroll-snap-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+  padding: 10px 6px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 12.5px/1.2 var(--ui);
+  text-align: center;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s
+}
+
+.po-tile svg {
+  width: 40px;
+  height: 38px
+}
+
+.po-tile .po-name {
+  color: var(--fg)
+}
+
+.po-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--ctl-line)
+}
+
+.po-tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft)
+}
+
+.po-tile:focus-visible {
+  outline: 3px solid var(--focus, var(--accent));
+  outline-offset: 2px
+}
+
+.po-n {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  line-height: 20px
+}
+
+.po-step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--ctl-line);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 24px/1 var(--ui);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3px
+}
+
+.po-step:hover {
+  background: var(--sunk)
+}
+
+/* over the preview: which page, with a step either way */
+.pv-deco-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 auto 8px;
+  max-width: 420px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line)
+}
+
+.pv-deco-bar[hidden] {
+  display: none
+}
+
+.pv-deco-bar p {
+  margin: 0;
+  text-align: center;
+  line-height: 1.2
+}
+
+.pd-k {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+.pd-n {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 4px
+}
+
+/* the page's stickers, lined up over the page in the phone */
+.pv-decos {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: -2px;
+  border-radius: 6px
+}
+
+.pv-decos[hidden] {
+  display: none
+}
+
+.pv-decos .pl-d {
+  pointer-events: auto
+}
+
+.pv-decos-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .62);
+  color: #fff;
+  font: 600 13px/1.3 var(--ui);
+  text-align: center;
+  width: max-content;
+  max-width: 80%
+}
+
+.pl-how {
+  margin: 0 0 6px
 }

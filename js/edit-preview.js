@@ -16,7 +16,8 @@ export function setupGuestPreview(c) {
   document.querySelectorAll("[data-pvmode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.pvmode, true)));
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || e.source !== $("pvGuestFrame").contentWindow) return;
-    if (e.data?.type === "jemput:ready") { ready = true; send(); turnTo(); }
+    if (e.data?.type === "jemput:ready") { ready = true; send(); turnTo(); if (editing) post({ type: "jemput:edit", page: editing }); }
+    if (e.data?.type === "jemput:rect") { rect = e.data.page && e.data.page === editing ? e.data.rect : null; placeLayer(); }
   });
   new ResizeObserver(fit).observe($("pvGuest"));
   addEventListener("resize", fit);
@@ -28,6 +29,7 @@ export function setMode(m, focus = false) {
   mode = m === "guest" ? "guest" : "card";
   document.querySelectorAll("[data-pvmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pvmode === mode)));
   $("pvFrame").hidden = mode === "guest";
+  placeLayer();
   $("pvGuest").hidden = mode !== "guest";
   document.querySelectorAll(".pv-card-only").forEach((el) => (el.hidden = mode === "guest"));
   if (mode === "guest") {
@@ -50,6 +52,34 @@ function turnTo() {
   const f = $("pvGuestFrame"), page = pendingPage;
   if (!page || !f.contentWindow) return;
   setTimeout(() => f.contentWindow.postMessage({ type: "jemput:go", page }, location.origin), 300);
+}
+/* ---------- decorating a page right on the preview ----------
+   The page's stickers are drawn on a layer (#pvDecos) lined up exactly over that page in the phone, so they can
+   be dragged where they'll really be. The preview tells us where the page is whenever it moves. */
+let editing = "", rect = null;
+const post = (m) => { if (ready) $("pvGuestFrame").contentWindow?.postMessage(m, location.origin); };
+/** Which page is being decorated ("" for none). The layer shows while that page is in view. */
+export function editPage(page) {
+  if (page === editing) return;
+  editing = page || ""; rect = null; placeLayer();
+  post({ type: "jemput:edit", page: editing });
+}
+function placeLayer() {
+  const layer = $("pvDecos"); if (!layer) return;
+  const f = $("pvGuestFrame"), ph = $("pvPhone");
+  if (!editing || !rect || mode !== "guest") { layer.hidden = true; return; }
+  const fr = f.getBoundingClientRect(), pr = ph.getBoundingClientRect(), s = fr.width / PHONE.w;
+  layer.hidden = false;
+  layer.style.left = (fr.left - pr.left + rect.x * s) + "px";
+  layer.style.top = (fr.top - pr.top + rect.y * s) + "px";
+  layer.style.width = rect.w * s + "px";
+  layer.style.height = rect.h * s + "px";
+}
+/** Plays the opening again in the preview (once it's loaded). */
+export function replayOpening() {
+  const f = $("pvGuestFrame");
+  if (!ready) { setTimeout(replayOpening, 300); return; }
+  f.contentWindow?.postMessage({ type: "jemput:replay" }, location.origin);
 }
 /** Sends the latest changes (a moment after typing stops). */
 export function update() {
@@ -79,4 +109,5 @@ function fit() {
   phone.style.width = Math.round((PHONE.w + 16) * s) + "px";
   phone.style.height = Math.round((PHONE.h + 16) * s) + "px";
   $("pvGuestFrame").style.transform = `scale(${s.toFixed(4)})`;
+  placeLayer();
 }

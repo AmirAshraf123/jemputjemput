@@ -1,0 +1,985 @@
+/* The openings guests tap before the invitation (see js/openings.js). Colours come from the card (--op-*). */
+.op-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  color: var(--op-ink);
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge));
+  transition: opacity .45s ease;
+  overflow: hidden
+}
+
+.op-overlay.leaving {
+  opacity: 0
+}
+
+.op-words {
+  order: -1;
+  text-align: center;
+  transition: opacity .35s
+}
+
+.op-kicker {
+  margin: 0;
+  font-family: var(--op-nf);
+  font-style: var(--op-nfs);
+  font-size: clamp(30px, 8vw, 42px);
+  color: var(--op-table-ink)
+}
+
+.op-for {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--op-table-ink);
+  opacity: .85
+}
+
+.op-hint {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .66);
+  color: #fff;
+  font: 600 15px var(--ui);
+  letter-spacing: .02em;
+  transition: opacity .35s;
+  animation: op-pulse 2.4s ease-in-out infinite
+}
+
+@keyframes op-pulse {
+  50% {
+    opacity: .72
+  }
+}
+
+.open .op-words,
+.open .op-hint {
+  opacity: 0;
+  animation: none
+}
+
+.op-tap {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent
+}
+
+.op-tap:focus-visible {
+  outline: 3px solid var(--op-acc);
+  outline-offset: 8px
+}
+
+.op-tap span,
+.op-tap i,
+.op-tap b {
+  display: block
+}
+
+/* full-screen openings (doors, curtains) and ones that sit on the card (greeting card, scroll, ribbon) */
+.op-full,
+.op-oncard {
+  background: transparent
+}
+
+.op-oncard {
+  background: rgba(0, 0, 0, .18)
+}
+
+.op-full .op-stage {
+  position: fixed;
+  inset: 0
+}
+
+.op-full .op-tap,
+.op-oncard .op-tap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%
+}
+
+.op-full .op-tap:focus-visible {
+  outline-offset: -10px
+}
+
+.op-oncard .op-stage {
+  position: fixed;
+  container-type: inline-size
+}
+
+.op-full .op-words {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  top: 16%;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--op-bg);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .45)
+}
+
+.op-full .op-kicker {
+  color: inherit
+}
+
+.op-gatefold .op-words {
+  color: var(--op-ink);
+  text-shadow: none
+}
+
+.op-oncard .op-words {
+  display: none
+}
+
+.op-full .op-hint,
+.op-oncard .op-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(6% + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap
+}
+
+/* the cover used by the greeting card and the ribbon */
+.op-cover-face {
+  position: absolute;
+  inset: 6%;
+  border: 3px double var(--op-acc);
+  border-radius: 3px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2.4cqw;
+  padding: 4cqw;
+  text-align: center;
+  color: var(--op-ink)
+}
+
+.op-cover-face::before,
+.op-cover-face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 22cqw;
+  height: 1px;
+  background: var(--op-acc);
+  transform: translateX(-50%);
+  opacity: .7
+}
+
+.op-cover-face::before {
+  top: 9%
+}
+
+.op-cover-face::after {
+  bottom: 9%
+}
+
+.op-cover-k {
+  font: 700 3.4cqw/1.2 var(--ui);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  opacity: .8
+}
+
+.op-mono {
+  font-family: var(--op-nf);
+  font-style: var(--op-nfs);
+  font-size: 22cqw;
+  line-height: 1;
+  color: var(--op-acc)
+}
+
+.op-cover-n {
+  font-family: var(--op-nf);
+  font-style: var(--op-nfs);
+  font-size: 7cqw;
+  line-height: 1.2
+}
+
+.op-cover-for {
+  font-size: 4cqw;
+  opacity: .85;
+  margin-top: 2cqw
+}
+
+/* ---------- envelope ---------- */
+.op-env {
+  position: relative;
+  width: min(340px, 84vw);
+  aspect-ratio: 10/7;
+  perspective: 1200px;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .35));
+  animation: oe-float 3.4s ease-in-out infinite
+}
+
+@keyframes oe-float {
+  50% {
+    transform: translateY(-7px) rotate(-.7deg)
+  }
+}
+
+.open .op-env {
+  animation: none
+}
+
+.op-env>span {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px
+}
+
+/* a fine edge so the envelope stands out from the table */
+.oe-pocket>span,
+.oe-flap-out {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--op-acc) 35%, transparent)
+}
+
+.oe-back {
+  background: linear-gradient(var(--op-inside), var(--op-inside));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+  overflow: hidden
+}
+
+/* the patterned liner inside, seen when the flap lifts */
+.oe-liner {
+  position: absolute;
+  inset: 3% 3% 30%;
+  clip-path: polygon(0 0, 100% 0, 50% 78%);
+  background: repeating-linear-gradient(45deg, var(--op-a) 0 7px, var(--op-b) 7px 14px);
+  opacity: .9
+}
+
+.op-env>.oe-card {
+  inset: auto;
+  border-radius: 0
+}
+
+.oe-card {
+  z-index: 2;
+  perspective: 1000px;
+  transition: transform .85s cubic-bezier(.3, .7, .25, 1)
+}
+
+.s3 .oe-card {
+  transform: translateY(var(--rise))
+}
+
+.oe-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%
+}
+
+.oe-top {
+  top: 0;
+  overflow: hidden;
+  z-index: 2
+}
+
+.oe-top .op-copy {
+  position: absolute;
+  top: 0;
+  left: 0
+}
+
+.oe-bot {
+  top: 50%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: rotateX(-178deg);
+  transition: transform .8s cubic-bezier(.45, .05, .2, 1)
+}
+
+.s5 .oe-bot {
+  transform: rotateX(0)
+}
+
+.oe-face,
+.oe-backface {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden
+}
+
+.oe-face .op-copy {
+  position: absolute;
+  left: 0;
+  top: -100%
+}
+
+.oe-backface {
+  transform: rotateX(180deg);
+  background: var(--op-tex), var(--op-bg);
+  box-shadow: inset 0 -30px 40px -20px rgba(0, 0, 0, .25)
+}
+
+/* a soft shadow along the fold, gone once it's flat */
+.oe-crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 12px);
+  height: 24px;
+  z-index: 3;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .16) 50%, transparent);
+  pointer-events: none;
+  transition: opacity .6s .45s
+}
+
+.s5 .oe-crease {
+  opacity: 0
+}
+
+.oe-pocket {
+  z-index: 3;
+  filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, .12))
+}
+
+.oe-pocket>span {
+  position: absolute;
+  inset: 0;
+  background: var(--op-tex), var(--op-bg);
+  border-radius: 6px
+}
+
+.oe-l {
+  clip-path: polygon(0 0, 55% 56%, 0 100%);
+  box-shadow: inset -40px 0 40px -30px rgba(0, 0, 0, .12)
+}
+
+.oe-r {
+  clip-path: polygon(100% 0, 45% 56%, 100% 100%);
+  box-shadow: inset 40px 0 40px -30px rgba(0, 0, 0, .12)
+}
+
+.oe-b {
+  clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+  background: linear-gradient(rgba(255, 255, 255, .06), rgba(0, 0, 0, .06)), var(--op-tex), var(--op-bg) !important;
+  filter: drop-shadow(0 -2px 2px rgba(0, 0, 0, .15))
+}
+
+.oe-flap {
+  z-index: 4;
+  transform-origin: top center;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .22))
+}
+
+.oe-flap-out {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  background: linear-gradient(rgba(0, 0, 0, .04), rgba(0, 0, 0, .1)), var(--op-tex), var(--op-bg);
+  border-radius: 6px 6px 0 0
+}
+
+.s2 .oe-flap {
+  animation: oe-flap .62s cubic-bezier(.5, 0, .3, 1) forwards
+}
+
+@keyframes oe-flap {
+  0% {
+    transform: rotateX(0);
+    z-index: 4
+  }
+
+  49% {
+    z-index: 4
+  }
+
+  50% {
+    z-index: 1
+  }
+
+  100% {
+    transform: rotateX(180deg);
+    z-index: 1
+  }
+}
+
+/* the wax seal, which cracks in two */
+.op-env>.op-seal {
+  inset: auto;
+  left: 50%;
+  top: 60%;
+  border-radius: 0
+}
+
+.op-seal {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 23%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 5
+}
+
+.op-seal i {
+  position: absolute;
+  inset: 0;
+  border-radius: 47% 53% 50% 48% / 52% 46% 54% 49%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--op-acc) 55%, #fff), var(--op-acc) 42%, var(--op-deep) 100%);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--op-deep) 60%, transparent), inset 0 -3px 6px rgba(0, 0, 0, .3), 0 3px 6px rgba(0, 0, 0, .3);
+  transition: transform .45s cubic-bezier(.4, 0, .6, 1), opacity .45s
+}
+
+.op-seal .sl {
+  clip-path: polygon(0 0, 54% 0, 46% 35%, 56% 60%, 47% 100%, 0 100%)
+}
+
+.op-seal .sr {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 47% 100%, 56% 60%, 46% 35%)
+}
+
+.op-seal b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 clamp(15px, 5vw, 22px)/1 var(--op-nf);
+  font-style: var(--op-nfs);
+  color: var(--op-deep);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35), 0 -1px 0 rgba(0, 0, 0, .35);
+  transition: opacity .25s
+}
+
+.s1 .op-seal .sl {
+  transform: translate(-40%, 30%) rotate(-28deg);
+  opacity: 0
+}
+
+.s1 .op-seal .sr {
+  transform: translate(40%, 30%) rotate(28deg);
+  opacity: 0
+}
+
+.s1 .op-seal b {
+  opacity: 0
+}
+
+/* the envelope drops away as the card flies to its place */
+.s4 .op-env {
+  transform: translateY(75vh) rotate(9deg);
+  opacity: 0;
+  transition: transform .75s cubic-bezier(.5, 0, .9, .5), opacity .6s .15s
+}
+
+.op-overlay>.oe-card {
+  z-index: 6;
+  transition: transform .7s cubic-bezier(.3, .75, .3, 1);
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .25))
+}
+
+
+
+/* ---------- gate doors ---------- */
+.op-gate {
+  perspective: 1800px;
+  overflow: hidden
+}
+
+.og-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  background: var(--op-tex), var(--op-bg);
+  transition: transform 1.3s cubic-bezier(.6, .04, .25, 1), filter 1.3s;
+  box-shadow: 0 0 40px rgba(0, 0, 0, .25)
+}
+
+.og-l {
+  left: 0;
+  transform-origin: left center
+}
+
+.og-r {
+  right: 0;
+  transform-origin: right center
+}
+
+.og-panel {
+  position: absolute;
+  inset: 8% 12%;
+  border: 2px solid var(--op-acc);
+  outline: 1px solid var(--op-acc);
+  outline-offset: 6px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 15px, color-mix(in srgb, var(--op-acc) 14%, transparent) 15px 16px),
+    repeating-linear-gradient(-45deg, transparent 0 15px, color-mix(in srgb, var(--op-acc) 14%, transparent) 15px 16px)
+}
+
+.og-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: repeating-linear-gradient(0deg, var(--op-a) 0 9px, var(--op-b) 9px 18px)
+}
+
+.og-l .og-edge {
+  right: 0
+}
+
+.og-r .og-edge {
+  left: 0
+}
+
+.og-medal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--op-acc) 55%, #fff), var(--op-acc) 45%, var(--op-deep));
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--op-bg) 50%, transparent), 0 8px 18px rgba(0, 0, 0, .35);
+  transition: transform .5s cubic-bezier(.5, 0, .7, 1), opacity .4s
+}
+
+.og-medal b {
+  font: 400 40px/1 var(--op-nf);
+  font-style: var(--op-nfs);
+  color: var(--op-bg)
+}
+
+.s1 .og-medal {
+  transform: translate(-50%, -50%) scale(1.5);
+  opacity: 0
+}
+
+.s2 .og-l {
+  transform: rotateY(-102deg);
+  filter: brightness(.65)
+}
+
+.s2 .og-r {
+  transform: rotateY(102deg);
+  filter: brightness(.65)
+}
+
+/* ---------- greeting card ---------- */
+.op-book {
+  perspective: 1700px
+}
+
+.ob-cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(.5, .05, .2, 1)
+}
+
+.ob-front,
+.ob-inside {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden
+}
+
+.ob-front {
+  background: var(--op-tex), var(--op-bg);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35), inset 6px 0 10px -6px rgba(0, 0, 0, .25)
+}
+
+.ob-inside {
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, rgba(0, 0, 0, .14), transparent 30%), var(--op-tex), var(--op-bg)
+}
+
+.s1 .ob-cover {
+  transform: rotateY(-168deg)
+}
+
+/* ---------- scroll ---------- */
+.os-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(50% 0 50% 0);
+  transition: clip-path 1.4s cubic-bezier(.5, .05, .25, 1)
+}
+
+.os-sheet .op-copy {
+  position: absolute;
+  top: 0;
+  left: 0
+}
+
+.os-roll {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  height: 26px;
+  border-radius: 13px;
+  z-index: 2;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--op-bg) 70%, #fff), var(--op-bg) 35%, var(--op-dark));
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .3);
+  transition: top 1.4s cubic-bezier(.5, .05, .25, 1)
+}
+
+.os-roll::before,
+.os-roll::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--op-deep), var(--op-acc), var(--op-deep))
+}
+
+.os-roll::before {
+  left: -10px
+}
+
+.os-roll::after {
+  right: -10px
+}
+
+.os-top {
+  top: calc(50% - 26px)
+}
+
+.os-bot {
+  top: 50%
+}
+
+.s2 .os-sheet {
+  clip-path: inset(0 0 0 0)
+}
+
+.s2 .os-top {
+  top: -14px
+}
+
+.s2 .os-bot {
+  top: calc(100% - 12px)
+}
+
+.os-tie {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--op-acc) 55%, #fff), var(--op-acc) 45%, var(--op-deep));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+  transition: transform .35s, opacity .35s
+}
+
+.os-tie b {
+  font: 400 24px/1 var(--op-nf);
+  font-style: var(--op-nfs);
+  color: var(--op-bg)
+}
+
+.s1 .os-tie {
+  transform: translate(-50%, -50%) scale(.4);
+  opacity: 0
+}
+
+/* ---------- curtains ---------- */
+.op-curt {
+  overflow: hidden
+}
+
+.oc-drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .35)),
+    repeating-linear-gradient(90deg, var(--op-deep) 0, var(--op-acc) 18px, color-mix(in srgb, var(--op-acc) 75%, #fff) 24px, var(--op-acc) 30px, var(--op-deep) 48px);
+  box-shadow: inset 0 -40px 60px rgba(0, 0, 0, .3);
+  transition: transform 1.45s cubic-bezier(.6, .04, .3, 1)
+}
+
+.oc-l {
+  left: 0;
+  transform-origin: left center
+}
+
+.oc-r {
+  right: 0;
+  transform-origin: right center
+}
+
+.s1 .oc-l {
+  transform: translateX(-6%) scaleX(.16)
+}
+
+.s1 .oc-r {
+  transform: translateX(6%) scaleX(.16)
+}
+
+.oc-pelmet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 11%;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 0, transparent 62%, var(--op-deep) 63%) 0 100%/48px 24px repeat-x,
+    linear-gradient(var(--op-deep), var(--op-deep)) 0 0/100% calc(100% - 22px) no-repeat;
+  border-bottom: 0;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35));
+  transition: transform .8s .7s cubic-bezier(.6, 0, .4, 1)
+}
+
+.oc-pelmet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--op-a) 0 6px, var(--op-b) 6px 12px)
+}
+
+.s1 .oc-pelmet {
+  transform: translateY(-110%)
+}
+
+.oc-tag {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 120px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--op-tex), var(--op-bg);
+  border: 3px double var(--op-acc);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+  container-type: inline-size;
+  transition: transform .4s, opacity .4s
+}
+
+.oc-tag .op-mono {
+  font-size: 34cqw
+}
+
+.s1 .oc-tag {
+  transform: translate(-50%, -50%) scale(.5);
+  opacity: 0
+}
+
+/* ---------- ribbon and bow ---------- */
+.or-cover {
+  position: absolute;
+  inset: 0;
+  background: var(--op-tex), var(--op-bg);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  transition: transform .9s cubic-bezier(.5, 0, .3, 1), opacity .8s .1s
+}
+
+.s3 .or-cover {
+  transform: translateY(-32%) rotate(-5deg) scale(1.04);
+  opacity: 0
+}
+
+.or-band {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none
+}
+
+.or-v {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 6cqw);
+  width: 12cqw
+}
+
+.or-h {
+  left: 0;
+  right: 0;
+  top: calc(50% - 6cqw);
+  height: 12cqw
+}
+
+.or-band i {
+  position: absolute;
+  transition: transform .6s cubic-bezier(.5, 0, .7, .4), opacity .6s
+}
+
+.or-v i {
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(90deg, var(--op-deep), var(--op-acc) 28%, color-mix(in srgb, var(--op-acc) 65%, #fff) 50%, var(--op-acc) 72%, var(--op-deep))
+}
+
+.or-v i:first-child {
+  top: 0
+}
+
+.or-v i:last-child {
+  bottom: 0
+}
+
+.or-h i {
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(180deg, var(--op-deep), var(--op-acc) 28%, color-mix(in srgb, var(--op-acc) 65%, #fff) 50%, var(--op-acc) 72%, var(--op-deep))
+}
+
+.or-h i:first-child {
+  left: 0
+}
+
+.or-h i:last-child {
+  right: 0
+}
+
+.s2 .or-v i:first-child {
+  transform: translateY(-115%);
+  opacity: 0
+}
+
+.s2 .or-v i:last-child {
+  transform: translateY(115%);
+  opacity: 0
+}
+
+.s2 .or-h i:first-child {
+  transform: translateX(-115%);
+  opacity: 0
+}
+
+.s2 .or-h i:last-child {
+  transform: translateX(115%);
+  opacity: 0
+}
+
+.or-bow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46cqw;
+  height: 30cqw;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  transition: transform .4s cubic-bezier(.3, 1.6, .5, 1), opacity .35s .1s
+}
+
+.or-bow .lp {
+  position: absolute;
+  top: 4%;
+  width: 46%;
+  height: 62%;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(ellipse at 50% 60%, var(--op-deep) 0 22%, var(--op-acc) 40%, color-mix(in srgb, var(--op-acc) 70%, #fff) 70%, var(--op-acc));
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .3)
+}
+
+.or-bow .lp.l {
+  left: 2%;
+  transform: rotate(-18deg)
+}
+
+.or-bow .lp.r {
+  right: 2%;
+  transform: rotate(18deg)
+}
+
+.or-bow .tl {
+  position: absolute;
+  top: 44%;
+  width: 14%;
+  height: 62%;
+  background: linear-gradient(90deg, var(--op-deep), var(--op-acc), var(--op-deep));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%)
+}
+
+.or-bow .tl.l {
+  left: 36%;
+  transform: rotate(16deg)
+}
+
+.or-bow .tl.r {
+  right: 36%;
+  transform: rotate(-16deg)
+}
+
+.or-bow b {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 18%;
+  height: 30%;
+  transform: translate(-50%, 0);
+  border-radius: 40%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--op-acc) 60%, #fff), var(--op-acc) 55%, var(--op-deep));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .35)
+}
+
+.s1 .or-bow {
+  transform: translate(-50%, -50%) scale(1.35);
+  opacity: 0
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .op-env,
+  .op-hint {
+    animation: none
+  }
+
+  .op-overlay *,
+  .op-overlay {
+    transition: none !important
+  }
+}
+
+@media (forced-colors:active) {
+  .op-overlay {
+    background: Canvas
+  }
+
+  .op-hint {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText
+  }
+}
+
+/* the scroll lies rolled up on the table until it's untied */
+.op-overlay.op-scroll {
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge))
+}

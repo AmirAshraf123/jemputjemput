@@ -1901,3 +1901,8 @@ body.paged h1.vh {
   font-size: calc(1em * var(--pg-xs, 1));
   text-align: var(--pg-xal, left)
 }
+
+/* the editor's preview: the page being decorated hides its own stickers (the editor draws them, draggable, on top) */
+.page.editing>.pg-decos {
+  visibility: hidden
+}
