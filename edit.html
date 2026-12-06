@@ -64,6 +64,9 @@
 
           <!-- 1 DETAILS -->
           <div class="step" id="step-details" role="tabpanel" aria-labelledby="st-details">
+            <p class="hint ps-intro">Tap <span class="ps-aa-inline" aria-hidden="true">Aa</span><span class="vh">the
+                Style button</span> beside anything to change its font, size and where it sits on the card.</p>
+            <p class="vh" id="psLive" aria-live="polite"></p>
             <fieldset data-open-phone="1">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
@@ -657,6 +660,31 @@
       </div>
       <div class="stats" id="stats"></div>
       <div class="ev-stats" id="evStats" hidden></div>
+      <section class="panel door-panel" aria-labelledby="doorTitle">
+        <h2 class="sec" id="doorTitle">Guests check themselves in</h2>
+        <p class="hint">Put a QR code at the entrance and guests scan it with their own phone. A phone that opened its
+          invitation checks in with one tap; anyone else types the WhatsApp number you sent it to. Arrivals appear here
+          straight away, alongside the ones you scan.</p>
+        <p class="banner" id="doorSetup" hidden>Self check-in needs a one-time database update: run
+          <code>supabase/009_door_checkin.sql</code> in Supabase's SQL Editor, then reload this page.
+        </p>
+        <label class="chk"><input type="checkbox" id="doorOn"> Let guests check themselves in</label>
+        <div id="doorBody" hidden>
+          <label class="chk"><input type="checkbox" id="doorWalk"> Let people who aren't on the list sign in too
+            <span class="sub">(they're added to your list as walk-ins)</span></label>
+          <div class="door-qr-row">
+            <div class="door-qr" id="doorQr" role="img" aria-label="QR code guests scan to check in"></div>
+            <div class="door-acts">
+              <button type="button" class="btn" id="doorPrint">Print a sign</button>
+              <button type="button" class="btn ghost" id="doorCopy">Copy the link</button>
+              <a class="btn ghost" id="doorTry" target="_blank" rel="noopener">Try it</a>
+              <button type="button" class="btn sm ghost" id="doorNew">Make a new code</button>
+            </div>
+          </div>
+          <label class="f">Check-in link<input id="doorLink" readonly></label>
+          <p class="hint">Turn this off after the event so the code stops working.</p>
+        </div>
+      </section>
       <section class="panel day-notes" aria-labelledby="dnTitle">
         <h2 class="sec" id="dnTitle">Dietary needs and notes</h2>
         <p class="hint" id="dnNote"></p>

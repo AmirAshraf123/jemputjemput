@@ -270,6 +270,28 @@ export const PART_STYLE = [
   { part: "dress", color: "dressColor", font: "dressFont", v: "--dc", fv: "--df" },
   { part: "extras", color: "extrasColor", font: "extrasFont", v: "--xc", fv: "--xf" },
 ];
+export const PART_ALIGNS = { left: "Left", center: "Centre", right: "Right" };
+export const PART_SIZE = { min: 70, max: 160 };
+function cleanParts(p) {
+  const out = {};
+  if (!p || typeof p !== "object") return out;
+  for (const k of Object.keys(SECTIONS)) {
+    const x = p[k]; if (!x || typeof x !== "object") continue;
+    const o = {};
+    if (x.al in PART_ALIGNS) o.al = x.al;
+    const sz = Math.round(Number(x.sz));
+    if (Number.isFinite(sz) && sz !== 100) o.sz = Math.min(PART_SIZE.max, Math.max(PART_SIZE.min, sz));
+    if (Object.keys(o).length) out[k] = o;
+  }
+  return out;
+}
+/** A part wrapped in its own position and size, when the host has set them. */
+function placePart(s, k, html) {
+  const x = s.parts[k]; if (!html || !x) return html;
+  const al = x.al ? `;--al:${x.al};--ji:${{ left: "start", center: "center", right: "end" }[x.al]}` : "";
+  const sz = x.sz && k !== "names" ? `;font-size:${(x.sz / 100).toFixed(2)}em` : "";
+  return `<div class="c-part" data-part="${k}" style="${(al + sz).slice(1)}">${html}</div>`;
+}
 /** The colour a part actually shows in, following the card's text or names colour when it has none of its own. */
 export const partColor = (s, key) => s[key] || (key === "divColor" || key === "cornerColor" ? s.accent : s.ink);
 
@@ -308,6 +330,8 @@ export function cleanStyle(s, fallback = PRESETS[0].style) {
     ...Object.fromEntries([...PART_STYLE.filter((p) => p.v).map((p) => p.color), "cornerColor"].map((k) => [k, k in s ? (HEX.test(s[k]) ? s[k] : "") : (HEX.test(f[k]) ? f[k] : "")])),
     ...Object.fromEntries(PART_STYLE.filter((p) => p.font).map((p) => p.font).map((k) => [k, k in s ? (FONTS[s[k]] ? s[k] : "") : (FONTS[f[k]] ? f[k] : "")])),
     namesFoil: s.namesFoil in FOILS ? s.namesFoil : (f.namesFoil in FOILS ? f.namesFoil : ""),
+    // each part's own position and size, set beside its words in Details ({ names: { al: "left" }, message: { sz: 120 } })
+    parts: cleanParts("parts" in s ? s.parts : f.parts),
     // free-design layer: stickers, pictures and text boxes placed anywhere
     layers: cleanLayers("layers" in s ? s.layers : f.layers),
   };
@@ -570,7 +594,7 @@ export function watchPhotos(onAspect) {
 
 /* ---------- details ---------- */
 /** Parts of the card that can be reordered or hidden. */
-export const SECTIONS = { headline: "Heading", names: "Names", message: "Message", divider: "Divider", when: "Date and time", where: "Venue and address", dress: "Dress code", extras: "Extra lines and schedule" };
+export const SECTIONS = { headline: "Heading", names: "Names", message: "Message", divider: "Divider", when: "Date and time", where: "Venue and address", dress: "Dress code", extras: "Schedule and notes" };
 export const OPENINGS = { none: "Show the card straight away", envelope: "Envelope they tap to open", fade: "Gentle fade-in" };
 export const DEFAULT_DETAILS = {
   lang1: "en", lang2: "", opening: "none", music: "", fall: "none", bloom: "",
@@ -778,7 +802,7 @@ export function cardHTML(inv, guestName, lang, onlyEvents) {
     dress: d.dress ? `<p class="c-dress">${esc(LABELS.dress[L](dress))}</p>` : "",
     extras: extras.length ? `<div class="c-extras">${extras.map((x) => `<p class="c-x">${x.time.trim() ? `<span class="c-xt">${esc(x.time)}</span>` : ""}<span>${esc(xText(x))}</span></p>`).join("")}</div>` : "",
   };
-  const content = d.order.filter((k) => !d.hidden.includes(k)).map((k) => parts[k]).join("\n")
+  const content = d.order.filter((k) => !d.hidden.includes(k)).map((k) => placePart(s, k, parts[k])).join("\n")
     + (guestName ? `<p class="c-for">${esc(LABELS.forGuest[L](guestName))}</p>` : "");
   let body;
   if (photo && (p.mode === "left" || p.mode === "right")) {

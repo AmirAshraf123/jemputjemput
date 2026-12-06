@@ -43,6 +43,7 @@ All file paths below are relative to the top of the project folder.
 | `supabase/006_safety_and_checkin.sql` | One-time update for account deletion, spam limits on group links, reporting shared templates, and check-in on the day |
 | `supabase/007_events.sql` | One-time update for separate events (for example an akad nikah and a reception), each with its own replies |
 | `supabase/008_wishes.sql` | One-time update for the wishes wall (guests leave a few kind words; hosts can hide or delete them) |
+| `supabase/009_door_checkin.sql` | One-time update so guests can check themselves in by scanning a QR code at the entrance (and, if allowed, walk-ins can sign in) |
 | `sw.js` | Offline support: keeps a copy of the site on guests' phones so the invitation opens without signal |
 | `supabase/005_public_templates.sql` | One-time update that lets people share templates with everyone (community templates) |
 | `.github/workflows/keep-awake.yml` | Optional: keeps a free Supabase project from pausing (step 6C) |
@@ -59,7 +60,7 @@ All file paths below are relative to the top of the project folder.
 
 This creates the tables, makes sure each person can only see their own invitations, sets up the photo storage, and adds the two functions guests use to view their invitation and reply. Guests never need an account.
 
-> **Set up Jemput before these updates?** Run each update you haven't run yet, the same way, once and in order: `supabase/002_group_links.sql` (group links), then `supabase/003_guest_groups.sql` (guest groups for birthdays and other occasions), then `supabase/004_music.sql` (background music), then `supabase/005_public_templates.sql` (community templates), then `supabase/006_safety_and_checkin.sql` (delete account, spam limits, template reports, check-in), then `supabase/007_events.sql` (separate events), then `supabase/008_wishes.sql` (wishes wall). They don't touch your existing invitations or guests, and until you run them everything else keeps working.
+> **Set up Jemput before these updates?** Run each update you haven't run yet, the same way, once and in order: `supabase/002_group_links.sql` (group links), then `supabase/003_guest_groups.sql` (guest groups for birthdays and other occasions), then `supabase/004_music.sql` (background music), then `supabase/005_public_templates.sql` (community templates), then `supabase/006_safety_and_checkin.sql` (delete account, spam limits, template reports, check-in), then `supabase/007_events.sql` (separate events), then `supabase/008_wishes.sql` (wishes wall), then `supabase/009_door_checkin.sql` (guests check themselves in). They don't touch your existing invitations or guests, and until you run them everything else keeps working.
 
 ### 3. Connect the website to your project
 1. In Supabase, go to **Project Settings → API**.

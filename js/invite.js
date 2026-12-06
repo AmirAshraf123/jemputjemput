@@ -42,6 +42,14 @@ const remember = (t) => { try { localStorage.setItem(memKey(), t); } catch { } }
 const recall = () => { try { return localStorage.getItem(memKey()) || ""; } catch { return ""; } };
 const forget = () => { try { localStorage.removeItem(memKey()); } catch { } };
 
+// The invitation links opened on this phone, so the QR code at the door can check this guest in with one tap.
+function keepMine(t) {
+  try {
+    const list = JSON.parse(localStorage.getItem("jemput.mine") || "[]").filter((x) => typeof x === "string" && x !== t);
+    localStorage.setItem("jemput.mine", JSON.stringify([t, ...list].slice(0, 20)));
+  } catch { }
+}
+
 // The last invitation opened on this phone, kept for when there's no signal (at the venue, on the train…).
 const offlineKey = (k) => "jemput.inv." + k;
 const keepCopy = (k, data) => { try { localStorage.setItem(offlineKey(k), JSON.stringify(data)); } catch { } };
@@ -102,6 +110,7 @@ async function loadPersonal(t) {
   else if (noSignal(error) && lastCopy(t)) { data = lastCopy(t); error = null; showOffline(); }
   if (error || !data) return false;
   token = t; inv = data.invitation; guest = data.guest; maxSeats = Math.max(1, guest.seats || 1); mode = "personal"; setEvents(guest.events);
+  if (!preview && !embedded) keepMine(t);
   await loadWishes();
   setTitle(); render();
   return true;

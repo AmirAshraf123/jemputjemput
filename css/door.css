@@ -1,0 +1,168 @@
+/* The door page: guests check themselves in. It takes the invitation's colours (set on body by door.js). */
+body.door {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg)
+}
+
+.door-main {
+  width: min(460px, 100%);
+  margin: 0 auto;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 16px;
+  justify-items: center
+}
+
+.door-main:focus {
+  outline: none
+}
+
+#langSw:empty {
+  display: none
+}
+
+/* a small copy of the invitation at the top */
+.door-card {
+  width: min(300px, 78vw);
+  container-type: inline-size;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .25));
+  max-height: 36vh;
+  overflow: hidden;
+  border-radius: 6px;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent)
+}
+
+.door-card:empty {
+  display: none
+}
+
+.door-box {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+  text-align: center
+}
+
+.door-box h2 {
+  font: 500 28px/1.2 var(--display);
+  margin: 0 0 6px;
+  color: var(--accent)
+}
+
+.door-box h2:focus {
+  outline: none
+}
+
+.door-box h3 {
+  font: 700 12px/1.2 var(--ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 4px 0 0
+}
+
+.door-box p {
+  margin: 6px 0
+}
+
+.door-loading {
+  color: var(--muted)
+}
+
+.door-form {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line)
+}
+
+.door-form h3 {
+  text-align: center;
+  margin-bottom: 4px
+}
+
+.door-form input,
+.door-form select {
+  font-size: 18px
+}
+
+.door-form .btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+  margin-top: 6px
+}
+
+.door-form .hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px
+}
+
+.door-msg {
+  color: var(--no);
+  font-weight: 600
+}
+
+.door-walk {
+  margin-top: 14px !important
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  min-height: 44px;
+  color: var(--accent);
+  font: 600 15px var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer
+}
+
+.door-ok {
+  display: grid;
+  justify-items: center;
+  gap: 2px
+}
+
+.door-tick {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  margin-bottom: 8px;
+  animation: door-pop .5s cubic-bezier(.2, 1.4, .4, 1)
+}
+
+.door-tick svg {
+  width: 36px;
+  height: 36px
+}
+
+.door-when {
+  font-weight: 600
+}
+
+@keyframes door-pop {
+  from {
+    transform: scale(.4);
+    opacity: 0
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .door-tick {
+    animation: none
+  }
+}

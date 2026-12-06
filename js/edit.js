@@ -13,6 +13,8 @@ import { setupWishes, wishList } from "./edit-wishes.js";
 import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview } from "./edit-preview.js";
 import { setupPageLooks, fill as fillPageLooks, pageTarget, addDeco, setTarget } from "./edit-pagelooks.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
+import { setupPartStyle, fill as fillPartStyle } from "./edit-partstyle.js";
+import { setupDoor } from "./edit-door.js";
 import { FALLS, playFall, bloom } from "./effects.js";
 import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
@@ -71,8 +73,14 @@ async function init() {
     setupPalette({ inv, applied: () => { fillStyle(); renderTemplates(); queueSave(); } });
     setupGuestPage({ inv, user, queueSave, shrink, fromHeic });
     setupWishes({ inv });
+    setupDoor({ inv });
     setupGuestPreview({ inv, guestName: () => guests[0]?.name || "Auntie Rosnah & family", wishes: wishList });
     setupPageLooks({ inv, user, queueSave, shrink, fromHeic });
+    setupPartStyle({
+      inv, partUI: PART_UI, fontOptions, loadFonts: loadAllFonts, setOrder: (o) => setOrder(o, true),
+      afterStyle: () => { fillStyle(); renderTemplates(); queueSave(); }, afterDetails: () => { renderSectionList(); queueSave(); },
+      announce: (m) => { $("psLive").textContent = m; },
+    });
     evUI = setupEvents({ inv: () => inv, change: (d) => { inv.details = d; queueSave(); }, refresh: () => { renderSectionList(); gev?.render(); renderGuests(); } });
     gev = setupGuestEvents({ inv: () => inv, guests: () => guests, renderGuests: () => renderGuests(), saveDetails: (patch) => { inv.details = cleanDetails({ ...inv.details, ...patch }); queueSave(); renderGroup(); } });
     $("pageTitle").textContent = `Edit invitation: ${eventTitle(inv.details)}`;
@@ -238,7 +246,7 @@ function renderTemplates() {
 }
 function fillStyle() {
   const s = inv.style;
-  for (const el of document.querySelectorAll("#styleBox [data-s]")) {
+  for (const el of document.querySelectorAll("#designForm [data-s]")) {   // Look, and the panels beside the words in Details
     if (el === document.activeElement && el.type !== "range") continue;
     if (el.type === "checkbox") el.checked = !!s[el.dataset.s];
     else if (el.type === "color" && !s[el.dataset.s]) el.value = el.dataset.follow === "accent" ? s.accent : s.ink;   // follows the card
@@ -262,6 +270,7 @@ function fillStyle() {
   // the sticker packs show how stickers will look with this finish
   $("fdLib").className = "fd-lib fin-" + s.finish; $("fdLib").style.setProperty("--fin-line", finishLine(s));
   $("cornerColorWrap").hidden = s.corners === "none";
+  fillPartStyle();
   out("oNameSize", s.nameSize + "px"); out("oBodySize", s.bodySize + "px"); out("oRadius", s.radius + "px");
   document.querySelectorAll("[data-follow-reset]").forEach((b) => { b.hidden = !s[b.dataset.followReset]; });
 }
@@ -994,7 +1003,7 @@ function renderGuests() {
   $("gBody").innerHTML = list.map((g) => {
     const wa = waNumber(g.phone);
     return `<tr>
-      <td class="g-name"><b>${esc(g.name)}</b>${g.source === "group" ? ` <span class="tag">Group link</span>` : ""}${g.phone ? `<div class="sub">${esc(g.phone)}</div>` : ""}
+      <td class="g-name"><b>${esc(g.name)}</b>${g.source === "group" ? ` <span class="tag">Group link</span>` : g.source === "door" ? ` <span class="tag">Walk-in</span>` : ""}${g.phone ? `<div class="sub">${esc(g.phone)}</div>` : ""}
         ${g.dup_reason ? `<div class="dup"><span>Possible duplicate: ${esc(g.dup_reason)}</span> <button class="linkbtn" data-act="notdup" data-id="${g.id}">Not a duplicate</button></div>` : ""}</td>
       <td class="g-side${g.side ? "" : " is-empty"}" data-label="${usesSides() ? "Side" : "Group"}">${esc(sideText(g.side)) || "—"}</td>
       <td class="num g-seats" data-label="Seats">${g.status === "yes" ? `${g.coming} of ${g.seats}` : g.seats}</td>
@@ -1081,7 +1090,7 @@ $("csv").addEventListener("click", () => {
   const head = ["Name", "Phone", usesSides() ? "Side" : "Group", "Seats", "Reply", "Coming", "Dietary", "Note", "Replied at", "Added by", "Possible duplicate", "Invitation link", "Arrived", ...(gev?.csvHead() || [])];
   const label = { yes: "Coming", no: "Can't make it", pending: "Waiting" };
   const rows = guests.map((g) => [g.name, g.phone, sideText(g.side), g.seats, label[g.status], g.coming, g.dietary, g.note,
-  g.responded_at ? new Date(g.responded_at).toLocaleString("en-SG") : "", g.source === "group" ? "Group link" : "You",
+  g.responded_at ? new Date(g.responded_at).toLocaleString("en-SG") : "", g.source === "group" ? "Group link" : g.source === "door" ? "Walk-in" : "You",
   g.dup_reason || "", guestLink(g), g.checked_in_at ? new Date(g.checked_in_at).toLocaleString("en-SG") : "", ...(gev?.csvCells(g) || [])]);
   const csv = [head, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a");

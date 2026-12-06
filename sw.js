@@ -3,12 +3,12 @@
      and fall back to the last copy when there's no signal.
    - Fonts, photos, music and code libraries never change once published, so they come from the saved copy first.
    - Replies and anything else sent to the database always need the network; they're never cached. */
-const VERSION = "jemput-v6";
+const VERSION = "jemput-v7";
 const SHELL = [
-  "./", "index.html", "app.html", "edit.html", "invite.html", "privacy.html", "manifest.webmanifest",
-  "css/base.css", "css/card.css", "css/home.css", "css/guest.css", "css/editor.css",
+  "./", "index.html", "app.html", "edit.html", "invite.html", "door.html", "privacy.html", "manifest.webmanifest",
+  "css/base.css", "css/card.css", "css/home.css", "css/guest.css", "css/editor.css", "css/door.css",
   "js/theme.js", "js/sb.js", "js/base-url.js", "js/config.js", "js/site.js", "js/card.js", "js/stickers.js", "js/words.js",
-  "js/effects.js", "js/invite.js", "js/invite-pages.js", "js/landing.js", "js/landing-showcase.js", "js/dashboard.js",
+  "js/effects.js", "js/invite.js", "js/invite-pages.js", "js/door.js", "js/landing.js", "js/landing-showcase.js", "js/dashboard.js",
   "img/logo.svg", "img/favicon.svg", "img/icon-192.png",
 ];
 const LONG_LIVED = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\/|\/storage\/v1\/object\/public\//;

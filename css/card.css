@@ -734,3 +734,12 @@
 .card-inner.tx-aged {
   box-shadow: inset 0 0 calc(2px + 6cqw) rgba(70, 42, 12, calc(.55 * var(--aged, .6))), inset 0 0 0 1px rgba(70, 42, 12, calc(.3 * var(--aged, .6)))
 }
+
+/* a part the host has lined up or resized on its own (set beside its words in Details) */
+.c-part {
+  display: grid;
+  justify-self: stretch;
+  justify-items: var(--ji, center);
+  text-align: var(--al, center);
+  min-width: 0
+}
