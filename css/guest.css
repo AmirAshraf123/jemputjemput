@@ -1542,7 +1542,7 @@ html:has(body.lay-scroll) {
 }
 
 /* ---------- the template, lightly, on the other pages ---------- */
-.book .page:not([data-pg="card"])::before {
+.book .page::before {
   content: "";
   position: absolute;
   inset: 9px;
@@ -1552,7 +1552,7 @@ html:has(body.lay-scroll) {
   pointer-events: none
 }
 
-.book[data-frame="double"] .page:not([data-pg="card"])::before {
+.book[data-frame="double"] .page::before {
   border: 3px double var(--pg-trim, transparent)
 }
 
@@ -1562,7 +1562,8 @@ html:has(body.lay-scroll) {
   left: 0;
   right: 0;
   height: 7px;
-  z-index: 0;
+  z-index: 3;
+  /* above the page's own content (the cover's card area has a background of its own) */
   pointer-events: none;
   background-clip: border-box
 }

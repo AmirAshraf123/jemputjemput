@@ -372,7 +372,7 @@ function applyTrim() {
   book.style.setProperty("--fin-line", finishLine(st));
   book.style.setProperty("--pg-trim", `rgba(${hexRgb(s.accent)},.32)`);
   book.querySelectorAll(".pg-band").forEach((x) => x.remove());
-  if (band) for (const p of pages) if (p.dataset.pg !== "card")
+  if (band) for (const p of pages)   // every page, the cover behind the card included
     p.insertAdjacentHTML("afterbegin", `<i class="pg-band top" aria-hidden="true" style="background:${band}"></i><i class="pg-band bottom" aria-hidden="true" style="background:${band}"></i>`);
   const orn = pageOrnamentHTML(st);
   book.querySelectorAll(".pg-head").forEach((h) => { h.querySelector(".pg-orn")?.remove(); if (orn) h.insertAdjacentHTML("beforeend", orn); });
