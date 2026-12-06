@@ -8,7 +8,7 @@
 //  ribbon    — a cover wrapped with a satin sash tied in a bow; the bow unties, the sash slips off, the cover lifts away
 // Each one finishes exactly where the real card sits on the page, then fades away, so the hand-over is seamless.
 // Guests who prefer less motion get the same choice to tap, then the invitation straight away.
-import { esc, mix, textureCSS, cleanStyle, FONTS, contrast } from "./card.js";
+import { esc, mix, textureCSS, cleanStyle, FONTS, contrast, OPEN_BACKS } from "./card.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -43,10 +43,48 @@ function vars(st) {
     + `--op-tex:${textureCSS(s)};--op-nf:${nf[1]};--op-nfs:${nf[2] || "normal"}`;
 }
 
+/* ---------- what lies behind it ---------- */
+const svgUrl = (svg) => `url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}')`;
+/** The backdrop behind the envelope, scroll, greeting card or ribbon, as CSS. Its tones come from the card,
+ *  pitched to set the card off: deeper behind a light card, lighter behind a dark one. Also used by the editor. */
+export function backdropCSS(st, back = "soft", url = "") {
+  const s = cleanStyle(st), light = contrast(s.bg, "#000000") > contrast(s.bg, "#ffffff");
+  const vignette = "radial-gradient(ellipse 120% 95% at 50% 42%,transparent 45%,rgba(0,0,0,.42) 100%)";
+  const grain = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`) + " 0 0/160px 160px";
+  switch (back in OPEN_BACKS ? back : "soft") {
+    case "picture":
+      if (url) return `${vignette},linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12)),url("${url}") center/cover no-repeat,${mix(s.bg, "#000000", 0.4)}`;
+    // falls through without a picture
+    case "soft": {
+      const glow = light ? mix(s.accent, s.bg, 0.4) : mix(mix(s.bg, "#ffffff", 0.62), s.accent, 0.18);
+      const mid = light ? mix(s.accent, "#000000", 0.25) : mix(s.bg, "#ffffff", 0.3);
+      const edge = light ? mix(s.accent, "#000000", 0.62) : mix(s.bg, "#ffffff", 0.08);
+      // a pool of light, a few soft out-of-focus lights, and fine grain
+      const bokeh = [[18, 22, 9], [82, 16, 7], [12, 78, 11], [88, 72, 8], [64, 90, 6]]
+        .map(([x, y, r]) => `radial-gradient(circle at ${x}% ${y}%,${mix(glow, "#ffffff", 0.35)}55 0,transparent ${r}%)`).join(",");
+      return `${grain},${bokeh},radial-gradient(ellipse 70% 55% at 50% 40%,${glow} 0,transparent 75%),radial-gradient(ellipse 140% 110% at 50% 45%,${mid},${edge})`;
+    }
+    case "linen": {
+      const base = mix("#efe7da", s.accent, 0.06), line = mix(base, "#5b4a33", 0.12);
+      return `${vignette},repeating-linear-gradient(0deg,${line}55 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,${line}44 0 1px,transparent 1px 3px),${grain},radial-gradient(ellipse at 50% 35%,${mix(base, "#ffffff", 0.4)},${base})`;
+    }
+    case "velvet": {
+      const deep = mix(light ? s.accent : s.bg, "#000000", light ? 0.62 : 0.35), sheen = mix(deep, "#ffffff", 0.16);
+      return `${vignette},${grain},radial-gradient(ellipse 60% 45% at 50% 32%,${sheen},transparent 70%),linear-gradient(160deg,${mix(deep, "#ffffff", 0.06)},${deep} 55%,${mix(deep, "#000000", 0.3)})`;
+    }
+    case "marble": {
+      // fine veins: only where the noise passes through the middle of its range, so they come out as thin lines
+      const vein = (seed, freq, col, a) => svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><filter id="m" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="5" seed="${seed}"/><feColorMatrix values="0 0 0 0 ${col[0]}  0 0 0 0 ${col[1]}  0 0 0 0 ${col[2]}  1 0 0 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 ${a} 0 0 0 0 0"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#m)"/></svg>`);
+      return `radial-gradient(ellipse 120% 95% at 50% 42%,transparent 55%,rgba(0,0,0,.22) 100%),${vein(11, ".004 .009", [.42, .4, .38], .55)} center/800px 800px,${vein(4, ".009 .02", [.62, .55, .42], .35)} center/800px 800px,${grain},radial-gradient(ellipse at 40% 30%,#fdfcfa,#e9e5df)`;
+    }
+  }
+  return "none";
+}
+
 /* ---------- what each opening looks like before it's tapped ---------- */
 const SEAL = (ini) => `<span class="op-seal" aria-hidden="true"><i class="sl"></i><i class="sr"></i><b>${esc(ini)}</b></span>`;
-const COVER = (o) => `<span class="op-cover-face"><span class="op-cover-k">${esc(o.kicker)}</span><span class="op-mono">${esc(o.initials)}</span>
-  ${o.names ? `<span class="op-cover-n">${esc(o.names)}</span>` : ""}${o.forName ? `<span class="op-cover-for">${esc(o.forName)}</span>` : ""}</span>`;
+const COVER = (o) => `<span class="op-cover-face"><span class="op-mono">${esc(o.initials)}</span>
+  ${o.names ? `<span class="op-cover-n">${esc(o.names)}</span>` : ""}</span>`;
 /** A satin bow: two loops with their inner folds in shadow, a knot, and two tails cut in a V. */
 const BOW = `<svg viewBox="0 0 200 150" class="bow-svg">
   <defs>
@@ -170,8 +208,8 @@ export async function playOpening(kind, o) {
   const target = cardRect(o.card);
   // openings that sit on the card take its exact place and size
   const place = ON_CARD.has(kind) ? `style="left:${target.left}px;top:${target.top}px;width:${target.width}px;height:${Math.min(target.height, innerHeight - target.top)}px"` : "";
+  ov.style.setProperty("--op-back", backdropCSS(o.style, o.back, o.backUrl));
   ov.innerHTML = `<div class="op-stage" ${place}>${BUILD[kind]({ ...o, target })}</div>
-    <div class="op-words"><p class="op-kicker">${esc(o.kicker)}</p>${o.forName ? `<p class="op-for">${esc(o.forName)}</p>` : ""}</div>
     <p class="op-hint">${esc(o.hint)}</p>`;
   document.body.append(ov); document.body.classList.add("env-lock");
   // while it's showing, the invitation behind can't be reached, so Tab goes straight to it

@@ -597,6 +597,10 @@ export function watchPhotos(onAspect) {
 /** Parts of the card that can be reordered or hidden. */
 export const SECTIONS = { headline: "Heading", names: "Names", message: "Message", divider: "Divider", when: "Date and time", where: "Venue and address", dress: "Dress code", extras: "Schedule and notes" };
 export const OPENINGS = { none: "No opening", fade: "Gentle fade-in", envelope: "Envelope", gatefold: "Gate doors", booklet: "Greeting card", scroll: "Scroll", curtains: "Curtains", ribbon: "Ribbon and bow" };
+/** Backdrops behind the openings that sit on something (envelope, scroll, greeting card, ribbon). */
+export const OPEN_BACKS = { soft: "Soft glow", linen: "Linen", velvet: "Velvet", marble: "Marble", picture: "Your picture" };
+/** The openings that have a backdrop (the doors and curtains fill the screen themselves). */
+export const HAS_BACKDROP = new Set(["envelope", "scroll", "booklet", "ribbon"]);
 export const OPENING_HELP = {
   none: "The invitation shows straight away.",
   fade: "The card fades gently into view.",
@@ -636,6 +640,9 @@ export function cleanDetails(d) {
       if (out.lang2 && typeof d[old] === "string" && d[old].trim()) out.tr[k] = { t: d[old].slice(0, 400), src: out[k], by: "you" };
   }
   if (!(out.opening in OPENINGS)) out.opening = "none";
+  // what lies behind the envelope, scroll, greeting card or ribbon: one of the backdrops, or the host's own picture
+  out.openBg = PHOTO_PATH.test(d.openBg ?? "") ? d.openBg : "";
+  out.openBack = d.openBack in OPEN_BACKS && (d.openBack !== "picture" || out.openBg) ? d.openBack : "soft";
   if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]+\.(mp3|m4a|aac)$/.test(out.music)) out.music = "";
   // each line is part of the schedule ("s") or a note such as parking ("n"); older lines with no time were notes
   out.extras = (Array.isArray(d.extras) ? d.extras : []).slice(0, MAX_SCHEDULE + MAX_NOTES).map((x) => {

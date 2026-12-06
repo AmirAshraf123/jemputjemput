@@ -14,12 +14,13 @@ import { setupGuestPreview, setMode as previewMode, update as updateGuestPreview
 import { setupPageLooks, fill as fillPageLooks, pageTarget, addDeco, setTarget, stopDecorating } from "./edit-pagelooks.js";
 import { setupGuestEvents, invitedOf } from "./edit-guest-events.js";
 import { setupPartStyle, fill as fillPartStyle } from "./edit-partstyle.js";
+import { backdropCSS } from "./openings.js";
 import { setupDoor } from "./edit-door.js";
 import { FALLS, playFall, bloom } from "./effects.js";
 import {
   esc, clamp, FONTS, PRESETS, presetById, cleanStyle, cleanPhoto, cleanDetails, imgCSS, SHAPE_DEF,
   cardHTML, thumbHTML, FOILS, FILTERS, LANGS, TR_FIELDS, translated, langSwitchHTML, photoUrl, watchPhotos, fmtDate, OCCASIONS, occasionOf, inviteLine, initialsFor, ensureFonts,
-  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, OPENING_HELP, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
+  CORNERS, TEXTURES, SHAPES, SECTIONS, OPENINGS, OPENING_HELP, OPEN_BACKS, HAS_BACKDROP, CORNER_SETS, CORNER_SPOTS, FINISHES, FINISH_HELP, FINISH_DEFS, finishLine, eventsOf, mainEvent, eventName, readabilityIssues, musicUrl, mix, contrast, fixColor, eventTitle, fontCSSUrl, cardFontKeys,
   VIEWS, VIEW_HELP, MAX_SCHEDULE, MAX_NOTES,
 } from "./card.js";
 
@@ -272,6 +273,7 @@ function fillStyle() {
   $("fdLib").className = "fd-lib fin-" + s.finish; $("fdLib").style.setProperty("--fin-line", finishLine(s));
   $("cornerColorWrap").hidden = s.corners === "none";
   fillPartStyle();
+  if (inv && !$("obPick").contains(document.activeElement)) fillOpening();   // the backdrop swatches take the card's colours
   out("oNameSize", s.nameSize + "px"); out("oBodySize", s.bodySize + "px"); out("oRadius", s.radius + "px");
   document.querySelectorAll("[data-follow-reset]").forEach((b) => { b.hidden = !s[b.dataset.followReset]; });
 }
@@ -1082,7 +1084,7 @@ const OP_PICS = {
   booklet: '<rect x="16" y="5" width="20" height="30" rx="1"/><path d="M16 5l-8 3v30l8-3"/><path d="M22 20h8"/>',
   scroll: '<rect x="10" y="12" width="28" height="16"/><rect x="6" y="8" width="36" height="5" rx="2.5" fill="currentColor"/><rect x="6" y="27" width="36" height="5" rx="2.5" fill="currentColor"/>',
   curtains: '<path d="M4 5h40"/><path d="M6 6c2 10 2 20 0 29h14c-4-9-4-19 0-29zM42 6c-2 10-2 20 0 29H28c4-9 4-19 0-29z"/>',
-  ribbon: '<rect x="12" y="5" width="24" height="30" rx="1"/><path d="M24 5v30M12 20h24"/><path d="M24 20c-5-6-10-4-8 0 2 3 6 1 8 0 2 1 6 3 8 0 2-4-3-6-8 0z" fill="currentColor"/>',
+  ribbon: '<rect x="12" y="4" width="24" height="32" rx="1"/><path d="M12 26h24" stroke-width="3.2"/><path d="M24 26c-5-6-10-4-8 0 2 3 6 1 8 0 2 1 6 3 8 0 2-4-3-6-8 0z" fill="currentColor"/><path d="M23 27l-3 7M25 27l3 7"/>',
 };
 function renderOpenings() {
   $("opGrid").innerHTML = Object.entries(OPENINGS).map(([k, name]) => `<label class="vp-tile op-tile">
@@ -1091,14 +1093,57 @@ function renderOpenings() {
       <span class="vp-name">${esc(name)}</span></label>`).join("");
 }
 function fillOpening() {
-  const k = cleanDetails(inv.details).opening;
+  const d = cleanDetails(inv.details), k = d.opening;
   document.querySelectorAll('#opGrid input[name="opening"]').forEach((r) => (r.checked = r.value === k));
   $("opHelp").textContent = OPENING_HELP[k];
   $("opPlay").hidden = k === "none";
+  // what lies behind it: a swatch of each backdrop, in this card's colours, and the host's own picture
+  $("obPick").hidden = !HAS_BACKDROP.has(k);
+  const url = d.openBg ? photoUrl({ path: d.openBg }) : "";
+  $("obGrid").innerHTML = Object.entries(OPEN_BACKS).filter(([b]) => b !== "picture" || url).map(([b, name]) => `<label class="ob-tile">
+      <input type="radio" name="openBack" value="${b}" class="vh-input"${b === d.openBack ? " checked" : ""}>
+      <span class="ob-sw" style="background:${esc(backdropCSS(inv.style, b, url))}" aria-hidden="true"></span><span class="ob-name">${esc(name)}</span></label>`).join("");
+  $("obActs").innerHTML = `<button type="button" class="btn sm ghost" id="obAdd">${url ? "Change my picture" : "Use my own picture"}</button>`
+    + (url ? `<button type="button" class="btn sm ghost" id="obRemove">Remove my picture</button>` : "");
 }
+$("obGrid").addEventListener("change", (e) => {
+  if (e.target.name !== "openBack") return;
+  inv.details = cleanDetails({ ...inv.details, openBack: e.target.value }); queueSave(); fillOpening();
+  $("obGrid").querySelector(`input[value="${e.target.value}"]`)?.focus();
+  previewMode("guest"); replayOpening();
+});
+$("obActs").addEventListener("click", (e) => {
+  if (e.target.closest("#obAdd")) $("obFile").click();
+  else if (e.target.closest("#obRemove")) {
+    const old = inv.details.openBg;
+    inv.details = cleanDetails({ ...inv.details, openBg: "", openBack: "soft" }); queueSave(); fillOpening();
+    if (old) sb.storage.from("photos").remove([old]);
+    toast("Picture removed"); $("obAdd")?.focus(); replayOpening();
+  }
+});
+$("obFile").addEventListener("change", async (e) => {
+  const f0 = e.target.files[0]; e.target.value = ""; if (!f0) return;
+  const btn = $("obAdd"); if (btn) { btn.textContent = "Uploading…"; btn.disabled = true; }
+  try {
+    const file = await fromHeic(f0);
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Please choose a JPG, PNG, WebP or iPhone (HEIC) photo.");
+    const { blob, type } = await shrink(file);
+    const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[type];
+    const path = `${user.id}/${inv.id}/ob-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from("photos").upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
+    if (error) throw new Error("Upload failed: " + error.message);
+    const old = inv.details.openBg;
+    inv.details = cleanDetails({ ...inv.details, openBg: path, openBack: "picture" }); queueSave(); fillOpening();
+    if (old) sb.storage.from("photos").remove([old]);
+    toast("Your picture is behind the opening now");
+    $("obGrid").querySelector('input[value="picture"]')?.focus();
+    previewMode("guest"); replayOpening();
+  } catch (err) { toast(err?.message === "decode" ? "Couldn't read that image. Try a JPG or PNG." : err.message); fillOpening(); }
+});
 $("opGrid").addEventListener("change", (e) => {
   if (e.target.name !== "opening") return;
   inv.details = cleanDetails({ ...inv.details, opening: e.target.value }); queueSave(); fillOpening();
+  $("opGrid").querySelector(`input[value="${e.target.value}"]`)?.focus();
   previewMode("guest");   // the preview reloads with the new opening, ready to tap
 });
 $("opPlay").addEventListener("click", () => { previewMode("guest"); replayOpening(); });

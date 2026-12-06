@@ -19,7 +19,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge));
+  background: var(--op-back);
   transition: opacity .6s ease
 }
 
@@ -111,9 +111,7 @@
   background: none
 }
 
-.op-oncard::before {
-  background: rgba(0, 0, 0, .18)
-}
+
 
 .op-full .op-stage {
   position: fixed;
@@ -1054,10 +1052,7 @@
   }
 }
 
-/* the scroll lies rolled up on the table until it's untied */
-.op-overlay.op-scroll::before {
-  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge))
-}
+
 
 .bw-sheen {
   transition: opacity .3s

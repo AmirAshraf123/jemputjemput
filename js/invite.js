@@ -7,7 +7,7 @@ import { playFall, bloom } from "./effects.js";
 import { words } from "./words.js";
 import { playOpening, clearOpening } from "./openings.js";
 import { setupPages, renderCountdown, renderSchedule, renderGallery, loadWishes, useWishes, renderWishes, buildBook, relabel, refreshBook, fitCover, go, flipping, editPage } from "./invite-pages.js";
-import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName, scheduleOf, notesOf } from "./card.js";
+import { cardHTML, langSwitchHTML, translated, cleanDetails, cleanStyle, esc, fmtDate, timeRange, watchPhotos, eventTitle, hostWord, initialsFor, musicUrl, mix, eventsOf, eventName, scheduleOf, notesOf, photoUrl } from "./card.js";
 
 const params = new URLSearchParams(location.search);
 const parts = location.hash.slice(1).split("/");
@@ -441,6 +441,7 @@ function setupOpening() {
     card: $("card"), style: inv.style, initials: initialsFor(d), names,
     kicker: w("kicker"), forName: guest?.name ? w("forName", guest.name) : "",
     hint: d.opening === "envelope" ? w("tap") : w("tapOpen"), label: w("openIt"),
+    back: d.openBack, backUrl: d.openBg ? photoUrl({ path: d.openBg }) : "",
     onTap: () => music?.play(),   // a tap is what allows sound to start on phones
   }).then(() => { $("card").focus({ preventScroll: true }); celebrate(); });
 }
