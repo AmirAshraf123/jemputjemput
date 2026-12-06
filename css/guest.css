@@ -1861,3 +1861,43 @@ body.paged h1.vh {
   top: 0;
   left: 0
 }
+
+/* ---------- each part's own font, colour and size (set beside its words in Details) on the pages ---------- */
+.page .details dd.f-when {
+  font-family: var(--pg-wf, var(--display));
+  color: var(--pg-wc, var(--fg));
+  font-size: calc(21px * var(--pg-ws, 1))
+}
+
+.page .details dd.f-where {
+  font-family: var(--pg-vf, var(--display));
+  color: var(--pg-vc, var(--fg));
+  font-size: calc(21px * var(--pg-vs, 1))
+}
+
+.page .details dd.f-dress {
+  font-family: var(--pg-df, var(--display));
+  color: var(--pg-dc, var(--fg));
+  font-size: calc(21px * var(--pg-ds, 1))
+}
+
+.page .details dd .sub {
+  font-size: calc(14px * min(var(--pg-vs, 1), 1.3))
+}
+
+.timeline .tl-text {
+  font-family: var(--pg-xf, var(--display));
+  color: var(--pg-xc, var(--fg));
+  font-size: calc(18px * var(--pg-xs, 1))
+}
+
+.timeline .tl-time {
+  font-size: calc(16px * var(--pg-xs, 1))
+}
+
+.notes li {
+  font-family: var(--pg-xf, inherit);
+  color: var(--pg-xc, var(--fg));
+  font-size: calc(1em * var(--pg-xs, 1));
+  text-align: var(--pg-xal, left)
+}

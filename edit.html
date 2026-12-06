@@ -188,7 +188,7 @@
             <fieldset id="styleBox">
               <legend>
                 <h2 class="sec-h"><button type="button" class="sec-toggle" aria-expanded="true"
-                    aria-controls="sec3"><span class="sec-title">Colours and fonts</span></button></h2> <button
+                    aria-controls="sec3"><span class="sec-title">Colours and background</span></button></h2> <button
                   type="button" class="btn sm ghost" id="resetStyle">Reset to template</button>
               </legend>
               <div class="sec-body" id="sec3">
@@ -220,12 +220,7 @@
                       data-s="aged" min="20" max="100" step="5"></label>
                 </div>
                 <div class="adv-block" data-adv>
-                  <h3 class="sub-h">Fonts, borders and corners</h3>
-                  <div class="row">
-                    <label class="f">Text font<select id="sBodyFont" data-s="bodyFont"></select></label>
-                    <label class="f"><span class="lab">Text size <output id="oBodySize"></output></span><input
-                        type="range" id="sBodySize" data-s="bodySize" min="13" max="20" step="1"></label>
-                  </div>
+                  <h3 class="sub-h">Borders and corners</h3>
                   <div class="row">
                     <label class="f">Border pattern<select id="sFrame" data-s="frame">
                         <option value="none">None</option>
@@ -268,10 +263,6 @@
                   </div>
                   <label class="chk"><input type="checkbox" id="sLine" data-s="line"> Thin inner line</label>
 
-                  <h3 class="sub-h">Each part, top to bottom</h3>
-                  <p class="hint" id="secHint">Drag ⠿ to reorder. Untick to hide.</p>
-                  <ol class="sec-list" id="secList"></ol>
-                  <p class="vh" id="secLive" aria-live="polite"></p>
                 </div>
                 <div class="readability" id="readBox" role="status"></div>
                 <div class="adv-block" data-adv>
@@ -375,6 +366,11 @@
                   <div class="put-on-wrap" id="putOnWrap">
                     <p class="f-lbl" id="putOnLbl">Put stickers on</p>
                     <div class="put-on" id="putOn" role="group" aria-labelledby="putOnLbl"></div>
+                    <p class="hint pl-why" id="plWhy" hidden>While you put stickers on the card itself, the preview
+                      shows
+                      the card flat so you can drag them into place. They'll be on the card in every layout.
+                      <button type="button" class="linkish" id="plSeeGuest">See it as guests will</button>
+                    </p>
                   </div>
                   <div class="fd-card-only" id="fdCardOnly">
                     <div class="fd-add">
@@ -654,35 +650,66 @@
       <h2 class="view-h">On the day</h2>
       <p class="view-intro">Who's coming, what they need, and checking them in at the door.</p>
       <div class="day-actions">
-        <button class="btn" id="checkinBtn">Check guests in</button>
         <button class="btn ghost" id="csv">Download the list (CSV)</button>
         <button class="btn ghost" type="button" data-tab-go="guests">See every guest</button>
       </div>
       <div class="stats" id="stats"></div>
       <div class="ev-stats" id="evStats" hidden></div>
-      <section class="panel door-panel" aria-labelledby="doorTitle">
-        <h2 class="sec" id="doorTitle">Guests check themselves in</h2>
-        <p class="hint">Put a QR code at the entrance and guests scan it with their own phone. A phone that opened its
-          invitation checks in with one tap; anyone else types the WhatsApp number you sent it to. Arrivals appear here
-          straight away, alongside the ones you scan.</p>
-        <p class="banner" id="doorSetup" hidden>Self check-in needs a one-time database update: run
-          <code>supabase/009_door_checkin.sql</code> in Supabase's SQL Editor, then reload this page.
-        </p>
-        <label class="chk"><input type="checkbox" id="doorOn"> Let guests check themselves in</label>
-        <div id="doorBody" hidden>
-          <label class="chk"><input type="checkbox" id="doorWalk"> Let people who aren't on the list sign in too
-            <span class="sub">(they're added to your list as walk-ins)</span></label>
-          <div class="door-qr-row">
-            <div class="door-qr" id="doorQr" role="img" aria-label="QR code guests scan to check in"></div>
-            <div class="door-acts">
-              <button type="button" class="btn" id="doorPrint">Print a sign</button>
-              <button type="button" class="btn ghost" id="doorCopy">Copy the link</button>
-              <a class="btn ghost" id="doorTry" target="_blank" rel="noopener">Try it</a>
-              <button type="button" class="btn sm ghost" id="doorNew">Make a new code</button>
+
+      <section class="panel ck-how" aria-labelledby="ckHowTitle">
+        <h2 class="sec" id="ckHowTitle">Checking guests in at the door</h2>
+        <p class="ck-how-intro">There are two ways, and you can use both. Everyone who arrives, either way, is ticked
+          off in the same list here.</p>
+        <div class="ck-ways">
+          <section class="ck-way" aria-labelledby="ckWayA">
+            <p class="ck-who"><span class="ck-badge">A</span> You scan the guests</p>
+            <h3 id="ckWayA">Each guest shows you their pass</h3>
+            <div class="ck-pic" aria-hidden="true">
+              <span class="ck-phone host">Your phone<i class="ck-cam"></i></span><span class="ck-arrow">→</span><span
+                class="ck-phone guest">Guest's pass<i class="ck-qr"></i></span>
             </div>
-          </div>
-          <label class="f">Check-in link<input id="doorLink" readonly></label>
-          <p class="hint">Turn this off after the event so the code stops working.</p>
+            <ol class="ck-steps">
+              <li>Once a guest replies "coming", their invitation shows them an <b>entry pass</b>: their own QR code.
+              </li>
+              <li>At the door, tap <b>Open the scanner</b> on your phone and point it at the guest's pass.</li>
+              <li>Their name and party size appear and they're checked in. No pass? Search for their name instead.</li>
+            </ol>
+            <button class="btn" id="checkinBtn">Open the scanner</button>
+          </section>
+          <section class="ck-way door-panel" aria-labelledby="doorTitle">
+            <p class="ck-who"><span class="ck-badge">B</span> Guests scan a sign</p>
+            <h3 id="doorTitle">Guests check themselves in</h3>
+            <div class="ck-pic" aria-hidden="true">
+              <span class="ck-phone guest">Guest's phone<i class="ck-cam"></i></span><span
+                class="ck-arrow">→</span><span class="ck-phone sign">Your sign<i class="ck-qr"></i></span>
+            </div>
+            <ol class="ck-steps">
+              <li>Switch it on below, then <b>print the sign</b>. It has one QR code for everyone.</li>
+              <li>Stand it at the entrance. Nobody needs to staff it.</li>
+              <li>Guests scan it with their own phone camera. If they've opened their invitation on that phone, they're
+                checked in with one tap; otherwise they type the WhatsApp number you sent it to.</li>
+            </ol>
+            <p class="banner" id="doorSetup" hidden>This needs a one-time database update: run
+              <code>supabase/009_door_checkin.sql</code> in Supabase's SQL Editor, then reload this page.
+            </p>
+            <label class="chk"><input type="checkbox" id="doorOn"> Let guests check themselves in</label>
+            <div id="doorBody" hidden>
+              <label class="chk"><input type="checkbox" id="doorWalk"> <span>Let people who aren't on the list sign in
+                  too <span class="sub">(they're added to your list as walk-ins)</span></span></label>
+              <div class="door-qr-row">
+                <div class="door-qr" id="doorQr" role="img" aria-label="The QR code on the sign, for guests to scan">
+                </div>
+                <div class="door-acts">
+                  <button type="button" class="btn" id="doorPrint">Print the sign</button>
+                  <button type="button" class="btn ghost" id="doorCopy">Copy the link</button>
+                  <a class="btn ghost" id="doorTry" target="_blank" rel="noopener">Try it as a guest</a>
+                  <button type="button" class="btn sm ghost" id="doorNew">Make a new code</button>
+                </div>
+              </div>
+              <label class="f">Check-in link<input id="doorLink" readonly></label>
+              <p class="hint">Switch this off after the event so the sign stops working.</p>
+            </div>
+          </section>
         </div>
       </section>
       <section class="panel day-notes" aria-labelledby="dnTitle">
@@ -700,13 +727,14 @@
   <dialog class="start checkin" id="checkDlg" aria-labelledby="ckTitle">
     <div class="ck">
       <div class="ck-head">
-        <h2 id="ckTitle">Check-in</h2>
+        <h2 id="ckTitle">Scan guests' passes</h2>
         <button type="button" class="btn ghost sm" id="ckClose">Done</button>
       </div>
       <p class="ck-count" id="ckCount" aria-live="polite"></p>
       <div class="ck-cam">
         <video id="ckVideo" playsinline muted aria-label="Camera view for scanning entry passes"></video>
-        <button type="button" class="btn big" id="ckStart">Scan entry passes</button>
+        <p class="hint ck-tip">Point your camera at the QR code on the guest's invitation (their entry pass).</p>
+        <button type="button" class="btn big" id="ckStart">Start the camera</button>
       </div>
       <div class="ck-result" id="ckResult" role="status" aria-live="assertive"></div>
       <label class="f">Or find by name<input id="ckSearch" type="search" autocomplete="off"

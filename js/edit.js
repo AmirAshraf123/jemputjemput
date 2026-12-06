@@ -208,7 +208,7 @@ for (const ev of ["focusin", "pointerdown"]) document.addEventListener(ev, (e) =
 }, true);
 function setupFontSelects() {
   const opts = Object.entries(FONTS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
-  for (const sel of [$("sBodyFont")]) {
+  for (const sel of [$("sBodyFont")].filter(Boolean)) {
     sel.innerHTML = opts;
     for (const o of sel.options) { o.style.fontFamily = FONTS[o.value][1]; o.style.fontStyle = FONTS[o.value][2] || "normal"; }
   }
@@ -346,7 +346,7 @@ $("addExtra").addEventListener("click", () => addLine("s"));
 $("addNote").addEventListener("click", () => addLine("n"));
 
 const GRIP = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></g></svg>';
-/* Each part's own settings: a colour swatch on the row, and a "Style" panel with its font and anything else it has. */
+/* Each part's own settings, shown in its panel beside its words in Details (edit-partstyle.js). */
 const PART_UI = {
   headline: {
     color: "headColor", font: "headFont", more: () => `
@@ -361,7 +361,12 @@ const PART_UI = {
         <label class="f"><span class="lab">Size <output id="oNameSize"></output></span><input type="range" data-s="nameSize" min="28" max="64" step="1"></label>
         <label class="f">Finish<select data-s="namesFoil">${Object.entries(FOILS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("")}</select></label>
       </div>` },
-  message: { color: "msgColor", font: "msgFont" },
+  message: {
+    color: "msgColor", font: "msgFont", more: () => `
+      <div class="row">
+        <label class="f">Text font <span class="sub">(for every part set to "Same as text font")</span><select data-s="bodyFont">${fontOptions(false)}</select></label>
+        <label class="f"><span class="lab">Text size <output id="oBodySize"></output></span><input type="range" data-s="bodySize" min="13" max="20" step="1"></label>
+      </div>` },
   divider: {
     color: "divColor", follow: "accent", more: () => `
       <label class="f">Style<select data-s="ornament"><option value="rule">Thin line</option><option value="dots">• • •</option><option value="diamond">◆</option>
@@ -371,128 +376,14 @@ const PART_UI = {
   dress: { color: "dressColor", font: "dressFont" },
   extras: { color: "extrasColor", font: "extrasFont", hint: "The times use the names colour." },
 };
-const openParts = new Set();   // which "Style" panels are open, so they stay open when the list redraws
 const fontOptions = (same) => (same ? `<option value="">Same as text font</option>` : "") + Object.entries(FONTS).map(([k, v]) => `<option value="${k}" style="font-family:${esc(v[1])};font-style:${v[2] || "normal"}">${esc(v[0])}</option>`).join("");
-function renderSectionList() {
-  const { order, hidden } = inv.details;
-  $("secList").innerHTML = order.map((k) => {
-    const multi = eventsOf(inv.details).length > 0;
-    const ui = PART_UI[k], open = openParts.has(k);
-    const name = esc(multi && k === "when" ? "Events" : multi && k === "where" ? "Venues (shown with each event)" : SECTIONS[k]);
-    const panel = `<div class="part-opts" id="opts-${k}"${open ? "" : " hidden"}>
-        ${ui.font ? `<label class="f">Font<select data-s="${ui.font}">${fontOptions(!ui.noSame)}</select></label>` : ""}
-        ${ui.more ? ui.more() : ""}
-        ${ui.color !== "accent" && ui.color !== "headColor" ? `<button type="button" class="btn sm ghost" data-follow-reset="${ui.color}">Use the card's ${ui.follow === "accent" ? "names" : "text"} colour</button>` : ""}
-        ${ui.hint ? `<p class="hint">${esc(ui.hint)}</p>` : ""}
-      </div>`;
-    return `<li class="sec-item${hidden.includes(k) ? " is-hidden" : ""}" data-k="${k}">
-      <div class="sec-row">
-        <button type="button" class="drag-handle" id="drag-${k}" data-k="${k}" aria-label="Move ${name}. Drag, or use the up and down arrow keys" aria-describedby="secHint">${GRIP}</button>
-        <label class="chk"><input type="checkbox" data-show="${k}" ${hidden.includes(k) ? "" : "checked"}> ${name}</label>
-        <input type="color" class="part-color" data-s="${ui.color}"${ui.follow ? ` data-follow="${ui.follow}"` : ""} aria-label="${name} colour">
-        <button type="button" class="btn sm ghost part-more" data-more="${k}" aria-expanded="${open}" aria-controls="opts-${k}" aria-label="${name} style">Style</button>
-      </div>${panel}
-    </li>`;
-  }).join("");
-  fillStyle();
-}
-$("secList").addEventListener("change", (e) => {
-  const k = e.target.dataset.show; if (!k) return;
-  const hidden = e.target.checked ? inv.details.hidden.filter((x) => x !== k) : [...inv.details.hidden, k];
-  inv.details = cleanDetails({ ...inv.details, hidden }); renderSectionList(); queueSave();
-  document.querySelector(`[data-show="${k}"]`)?.focus();
-});
-$("secList").addEventListener("click", (e) => {
-  const more = e.target.closest("[data-more]");
-  if (more) {
-    const k = more.dataset.more, open = !openParts.has(k);
-    open ? openParts.add(k) : openParts.delete(k);
-    more.setAttribute("aria-expanded", open); $("opts-" + k).hidden = !open; return;
-  }
-  const r = e.target.closest("[data-follow-reset]");
-  if (r) { inv.style = cleanStyle({ ...inv.style, [r.dataset.followReset]: "" }, inv.style); fillStyle(); renderTemplates(); queueSave(); }
-});
+/** Each part's font, colour, size, position and order are set beside its words in Details (edit-partstyle.js). */
+function renderSectionList() { fillStyle(); }
 function setOrder(order, save) {
   inv.details = cleanDetails({ ...inv.details, order });
   renderDesign();
   if (save) { renderSectionList(); queueSave(); }
 }
-
-/* Drag to reorder: works with a mouse or a finger (pointer events, so phones work too).
-   The dragged row follows the pointer, the others slide out of the way, and the preview updates as you go. */
-let sdrag = null;
-$("secList").addEventListener("pointerdown", (e) => {
-  const handle = e.target.closest(".drag-handle"); if (!handle || e.button > 0) return;
-  e.preventDefault();
-  const items = [...$("secList").children];
-  const li = handle.closest("li"), from = items.indexOf(li);
-  // rows can be different heights (a "Style" panel may be open), so remember where each one starts
-  const rects = items.map((x) => x.getBoundingClientRect());
-  const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 6;
-  const mids = rects.map((r) => (r.top + r.bottom) / 2), step = rects[from].height + gap;
-  handle.setPointerCapture(e.pointerId);
-  li.classList.add("dragging"); $("secList").classList.add("is-dragging");
-  sdrag = { handle, li, items, from, to: from, y: e.clientY, raf: 0, startY: e.clientY, scrollY: window.scrollY, step, mids, order: [...inv.details.order] };
-});
-$("secList").addEventListener("pointermove", (e) => {
-  if (!sdrag) return;
-  sdrag.y = e.clientY; dragTo();
-  if (!sdrag.raf) sdrag.raf = requestAnimationFrame(edgeScroll);
-});
-// Keep the page scrolling while the finger rests near the top or bottom.
-// On phones the preview is pinned at the top and the tab bar at the bottom, so measure from those.
-function edgeScroll() {
-  if (!sdrag) return;
-  const top = phone.matches ? $("preview").getBoundingClientRect().bottom : 0;
-  const bar = phone.matches ? ($("tabs")?.getBoundingClientRect().top || innerHeight) : innerHeight;
-  const edge = 60, y = sdrag.y;
-  const v = y < top + edge ? -Math.ceil((top + edge - y) / 6) : y > Math.min(bar, innerHeight) - edge ? Math.ceil((y - Math.min(bar, innerHeight) + edge) / 6) : 0;
-  if (v) { const before = window.scrollY; window.scrollBy(0, Math.max(-14, Math.min(14, v))); if (window.scrollY !== before) dragTo(); }
-  sdrag.raf = requestAnimationFrame(edgeScroll);
-}
-function dragTo() {
-  const dy = sdrag.y - sdrag.startY + (window.scrollY - sdrag.scrollY);
-  sdrag.li.style.transform = `translateY(${dy}px)`;
-  const centre = sdrag.mids[sdrag.from] + dy;
-  const to = sdrag.mids.filter((m, i) => i !== sdrag.from && m < centre).length;
-  if (to === sdrag.to) return;
-  sdrag.to = to;
-  sdrag.items.forEach((x, i) => {
-    if (x === sdrag.li) return;
-    const shift = sdrag.from < to ? (i > sdrag.from && i <= to ? -1 : 0) : (i < sdrag.from && i >= to ? 1 : 0);
-    x.style.transform = shift ? `translateY(${shift * sdrag.step}px)` : "";
-  });
-  const order = [...sdrag.order]; const [k] = order.splice(sdrag.from, 1); order.splice(to, 0, k);
-  setOrder(order, false);   // live preview while dragging
-}
-function endSectionDrag(cancel) {
-  if (!sdrag) return;
-  const { from, to, order: original, li, raf } = sdrag, k = li.dataset.k;
-  cancelAnimationFrame(raf); sdrag = null;
-  $("secList").classList.remove("is-dragging");
-  if (cancel || from === to) { setOrder(original, false); renderSectionList(); }
-  else {
-    const order = [...original]; order.splice(from, 1); order.splice(to, 0, k);
-    setOrder(order, true);
-    announce(`${SECTIONS[k]} moved to position ${to + 1} of ${order.length}`);
-  }
-  $(`drag-${k}`)?.focus({ preventScroll: true });
-}
-$("secList").addEventListener("pointerup", () => endSectionDrag(false));
-$("secList").addEventListener("pointercancel", () => endSectionDrag(true));
-// Keyboard: focus a handle and press the up or down arrow.
-$("secList").addEventListener("keydown", (e) => {
-  const handle = e.target.closest(".drag-handle");
-  if (!handle || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
-  e.preventDefault();
-  const order = [...inv.details.order], k = handle.dataset.k, i = order.indexOf(k), j = i + (e.key === "ArrowUp" ? -1 : 1);
-  if (j < 0 || j >= order.length) return;
-  order.splice(i, 1); order.splice(j, 0, k);
-  setOrder(order, true);
-  $(`drag-${k}`)?.focus();
-  announce(`${SECTIONS[k]} moved to position ${j + 1} of ${order.length}`);
-});
-function announce(msg) { $("secLive").textContent = msg; }
 
 /* ---------- second language: see edit-languages.js ---------- */
 

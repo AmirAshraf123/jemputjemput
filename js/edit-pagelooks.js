@@ -30,6 +30,7 @@ export function setupPageLooks(c) {
   return { fill };
 }
 /** Card or a page: shows the right tools, and the right thing in the preview. */
+document.addEventListener("click", (e) => { if (e.target.closest("#plSeeGuest")) previewMode("guest"); });
 export function setTarget(k, focus = false) {
   if (!ctx) return;
   // "cover" is the page behind the card itself (its key in the saved pages is "card")
@@ -46,6 +47,7 @@ export function setTarget(k, focus = false) {
 function renderPutOn() {
   const d = cleanDetails(inv().details), ks = keys(), paged = d.view !== "card";
   $("putOnWrap").hidden = !paged;
+  $("plWhy").hidden = !paged || target !== "card";   // why the preview is flat here, and a way to see the pages
   $("pgNote").innerHTML = paged ? "" : 'Want decorations on the other pages too? Choose a layout with pages under <b>Reveal → Layout</b>.';
   $("putOn").innerHTML = [["card", "The card"], ["cover", "Behind the card"], ...ks.filter((k) => k !== "card").map((k) => [k, PAGE_NAMES[k]])]
     .map(([k, name]) => `<button type="button" class="pl-page" data-to="${k}" aria-pressed="${k === target}">${esc(name)}</button>`).join("");

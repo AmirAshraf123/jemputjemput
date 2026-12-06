@@ -1,7 +1,7 @@
 // The guest page's extra parts: a countdown, the schedule, a photo gallery and the wishes wall,
 // and the page layouts (flip, slide, stack, stories, scroll), where the invitation becomes pages.
 import { sb, $ } from "./sb.js";
-import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb, pageOrnamentHTML, pageBandCSS, finishLine, scheduleOf } from "./card.js";
+import { esc, cleanDetails, cleanStyle, photoUrl, startsAt, translated, mix, fixColor, countdownOn, hexRgb, pageOrnamentHTML, pageBandCSS, finishLine, scheduleOf, textureCSS, FONTS, partColor } from "./card.js";
 import { stickerImage } from "./stickers.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -230,7 +230,23 @@ function palette() {
     "--yes": fix("#1d6b45"), "--yes-soft": mix(bg, "#1d6b45", 0.14), "--no": fix("#9b3030"), "--no-soft": mix(bg, "#9b3030", 0.14),
     "--wait": fix("#76540f"), "--wait-soft": mix(bg, "#76540f", 0.14),
     "--pg-title": accent, "--pg-back": mix(mix(s.bg, s.accent, 0.3), "#000000", 0.5),
+    ...partVars(s, bg, sunk),
   };
+}
+/** The fonts, colours and sizes the host set for each part (beside its words in Details), for the pages after the cover. */
+const PAGE_PARTS = {
+  when: ["--pg-wf", "--pg-wc", "--pg-ws", "whenFont", "whenColor"], where: ["--pg-vf", "--pg-vc", "--pg-vs", "whereFont", "whereColor"],
+  dress: ["--pg-df", "--pg-dc", "--pg-ds", "dressFont", "dressColor"], extras: ["--pg-xf", "--pg-xc", "--pg-xs", "extrasFont", "extrasColor"]
+};
+function partVars(s, bg, sunk) {
+  const out = {};
+  for (const [k, [fv, cv, sv, font, color]] of Object.entries(PAGE_PARTS)) {
+    out[fv] = s[font] ? FONTS[s[font]][1] : "";
+    out[cv] = s[color] ? fixColor(partColor(s, color), [bg, sunk], 4.5) : "";
+    out[sv] = String((s.parts[k]?.sz || 100) / 100);
+  }
+  out["--pg-xal"] = s.parts.extras?.al || "";
+  return out;
 }
 
 /** The layouts guests can see. "card" is the plain page; the rest turn the parts into pages. */
@@ -363,15 +379,17 @@ function applyTrim() {
 }
 /** Each page's own background picture and decoration, from the editor's "On the pages" section. */
 function applyLooks() {
-  const d = cleanDetails(ctx.inv().details), bg = cleanStyle(ctx.inv().style).bg;
+  const d = cleanDetails(ctx.inv().details), s = cleanStyle(ctx.inv().style), bg = s.bg;
+  // the card's background style (paper, linen, gradient, old map…) runs through every page
+  const tex = s.texture === "none" ? "" : textureCSS(s) + ",";
   for (const p of pages) {
     const look = d.pages[p.dataset.pg] || {};
     p.querySelector(":scope > .pg-decos")?.remove();
     if (look.bg) {
       // the picture shows through a veil of the page's own colour, so the words stay readable
       const veil = `rgba(${hexRgb(bg)},${(1 - look.show / 100).toFixed(2)})`;
-      p.style.background = `linear-gradient(${veil},${veil}),url("${photoUrl({ path: look.bg })}") center/cover`;
-    } else p.style.background = "";
+      p.style.background = `${tex}linear-gradient(${veil},${veil}),url("${photoUrl({ path: look.bg })}") center/cover`;
+    } else p.style.background = tex ? `${tex}${bg}` : "";
     // decorations stay put on the page while its words scroll underneath
     if (look.decos?.length) p.insertAdjacentHTML("afterbegin", decosHTML(look.decos));
   }

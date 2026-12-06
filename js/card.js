@@ -499,7 +499,8 @@ export function frameCSS(s, scale = 1) {
   return "";
 }
 
-function textureCSS(s) {
+/** The background style (paper, linen, dots, gradient, old map) as CSS layers. Used by the card and every guest page. */
+export function textureCSS(s) {
   const ink = rgbOf(s.ink).join(","), acc = rgbOf(s.accent).join(",");
   switch (s.texture) {
     case "paper": return `radial-gradient(rgba(${ink},.06) 1px,transparent 1.3px) 0 0/4px 4px,radial-gradient(rgba(${ink},.04) 1px,transparent 1.3px) 2px 2px/5px 5px`;

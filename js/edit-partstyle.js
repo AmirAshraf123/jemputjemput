@@ -1,5 +1,5 @@
 // Details step: beside the words for each part of the card, an "Aa" button opens that part's font, colour,
-// size and position, so the host can style it while typing. The same settings are in Look → "Each part".
+// size and position, so the host can style it while typing. This is the only place these are set.
 import { $ } from "./sb.js";
 import { esc, cleanStyle, cleanDetails, SECTIONS, PART_ALIGNS, PART_SIZE, eventsOf } from "./card.js";
 
@@ -9,42 +9,48 @@ const SPOTS = [
   { k: "names", at: () => $("name1").closest(".row") },
   { k: "headline", at: () => $("headline").closest("label") },
   { k: "message", at: () => $("message").closest("label") },
+  { k: "divider", at: () => $("message").closest(".ps-field") || $("message").closest("label"), name: "Divider", after: true },
   { k: "when", at: () => $("start").closest(".row") },
   { k: "when", at: () => $("evList"), multi: true, name: "Events" },
   { k: "where", at: () => $("address").closest("label") },
   { k: "dress", at: () => $("dress").closest("label") },
   { k: "extras", at: () => $("schedLbl") },
 ];
-const NAME = (k) => ({ names: "the names", headline: "the heading", message: "the message", when: "the date and time", where: "the venue", dress: "the dress code", extras: "the schedule and notes" }[k]);
+const NAME = (k) => ({ divider: "the divider line", names: "the names", headline: "the heading", message: "the message", when: "the date and time", where: "the venue", dress: "the dress code", extras: "the schedule and notes" }[k]);
 const ord = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 
 /** ctx: { inv, partUI, fontOptions(same), setOrder(order), afterStyle() } */
 export function setupPartStyle(c) {
   ctx = c;
   SPOTS.forEach((spot, n) => {
-    const el = spot.at(); if (!el) return;
+    let el = spot.at(); if (!el) return;
     const { k } = spot, ui = ctx.partUI[k], id = `ps-${k}-${n}`;
     // the button sits beside the field; the panel opens underneath, across the whole width
     const wrap = document.createElement("div"); wrap.className = "ps-field" + (spot.multi ? " ps-multi" : "");
-    el.replaceWith(wrap); wrap.append(el);
+    if (spot.after) {   // a part with nothing to type (the divider): a labelled row of its own
+      const row = document.createElement("p"); row.className = "ps-plain"; row.textContent = spot.name + " between the message and the date";
+      (el.nextElementSibling?.classList.contains("ps-panel") ? el.nextElementSibling : el).after(wrap); wrap.append(row); el = row;
+    } else { el.replaceWith(wrap); wrap.append(el); }
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "ps-btn"; btn.dataset.psFor = id;
     btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", id);
-    btn.setAttribute("aria-label", `Font and position of ${spot.name ? "the events" : NAME(k)}`);
+    btn.setAttribute("aria-label", `${k === "divider" ? "Style" : "Font and position"} of ${spot.multi ? "the events" : NAME(k)}`);
     btn.innerHTML = `<span class="ps-aa" aria-hidden="true">Aa</span><span class="ps-lbl" aria-hidden="true">Style</span><i class="ps-dot" aria-hidden="true"></i>`;
     wrap.append(btn);
-    const sizeCtl = k === "names"
-      ? `<label class="f ps-size"><span class="lab">Size <output data-ps-out="name"></output></span><input type="range" data-s="nameSize" min="28" max="64" step="1"></label>`
+    // the names have their own size (in their extras below); a divider has no words to resize
+    const sizeCtl = k === "names" || k === "divider" ? ""
       : `<label class="f ps-size"><span class="lab">Size <output data-ps-out="${k}"></output></span><input type="range" data-psz="${k}" min="${PART_SIZE.min}" max="${PART_SIZE.max}" step="5"></label>`;
     const panel = document.createElement("div");
     panel.className = "ps-panel"; panel.id = id; panel.hidden = true; panel.dataset.k = k;
-    panel.setAttribute("role", "group"); panel.setAttribute("aria-label", `How ${spot.name ? "the events look" : NAME(k) + " looks"} on the card`);
+    panel.setAttribute("role", "group"); panel.setAttribute("aria-label", `How ${spot.multi ? "the events look" : NAME(k) + " looks"} on the card`);
     panel.innerHTML = `
       <div class="ps-grid">
-        <label class="f">Font<select data-s="${ui.font}">${ctx.fontOptions(!ui.noSame)}</select></label>
+        ${ui.font ? `<label class="f">Font<select data-s="${ui.font}">${ctx.fontOptions(!ui.noSame)}</select></label>` : ""}
         <label class="f ps-color">Colour<input type="color" class="part-color" data-s="${ui.color}"${ui.follow ? ` data-follow="${ui.follow}"` : ""}></label>
         ${sizeCtl}
       </div>
+      ${ui.more ? `<div class="ps-more">${ui.more()}</div>` : ""}
+      ${ui.hint ? `<p class="hint">${esc(ui.hint)}</p>` : ""}
       <div class="ps-line">
         <fieldset class="ps-al"><legend>Line up</legend><div class="ps-al-opts">
           ${Object.entries(PART_ALIGNS).map(([a, label]) => `<label><input type="radio" name="${id}-al" value="${a}" data-pal="${k}" class="vh-input"><span class="ps-al-pic al-${a}" aria-hidden="true"><i></i><i></i><i></i></span><span>${label}</span></label>`).join("")}

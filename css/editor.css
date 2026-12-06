@@ -3425,9 +3425,9 @@ nav.tabs button[aria-selected="true"] .tab-n {
 
 /* ---------- On the day: guests check themselves in ---------- */
 .door-panel {
-  margin-top: 18px;
   display: grid;
-  gap: 10px
+  gap: 10px;
+  align-content: start
 }
 
 .door-panel #doorBody {
@@ -3472,4 +3472,156 @@ nav.tabs button[aria-selected="true"] .tab-n {
   flex-direction: column;
   align-items: flex-start;
   gap: 8px
+}
+
+
+/* ---------- On the day: the two ways to check guests in ---------- */
+.ck-how {
+  margin-top: 18px
+}
+
+.ck-how-intro {
+  margin: 4px 0 14px;
+  max-width: 62ch
+}
+
+.ck-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  align-items: start
+}
+
+.ck-way {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--surface)
+}
+
+.ck-way h3 {
+  margin: 0;
+  font: 600 19px/1.25 var(--display)
+}
+
+.ck-who {
+  margin: 0;
+  font: 700 12.5px/1.2 var(--ui);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.ck-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  letter-spacing: 0;
+  font-size: 13px
+}
+
+/* a tiny picture: which phone scans which code */
+.ck-pic {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sunk);
+  font-size: 12.5px;
+  color: var(--muted)
+}
+
+.ck-phone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 10px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+  min-width: 82px;
+  text-align: center
+}
+
+.ck-phone.sign {
+  border-radius: 3px;
+  border-style: double;
+  border-width: 3px
+}
+
+.ck-phone.host,
+.ck-way:first-child .ck-phone.guest,
+.ck-way:last-child .ck-phone.guest {
+  color: var(--fg)
+}
+
+.ck-cam {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  order: -1
+}
+
+.ck-qr {
+  width: 22px;
+  height: 22px;
+  order: -1;
+  background:
+    linear-gradient(currentColor 0 0) 0 0/8px 8px no-repeat,
+    linear-gradient(currentColor 0 0) 100% 0/8px 8px no-repeat,
+    linear-gradient(currentColor 0 0) 0 100%/8px 8px no-repeat,
+    radial-gradient(currentColor 1.4px, transparent 1.6px) 0 0/5px 5px
+}
+
+.ck-arrow {
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 700
+}
+
+.ck-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.45
+}
+
+.ck-way>.btn {
+  justify-self: start
+}
+
+.ck-tip {
+  margin: 0 0 8px;
+  text-align: center
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  min-height: 32px;
+  color: var(--accent-text, var(--accent));
+  font: 600 inherit;
+  font-family: var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer
+}
+
+/* keep a field that gets focus clear of the pinned "next step" bar */
+html:has(body.editor) {
+  scroll-padding-bottom: 96px
 }

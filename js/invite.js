@@ -191,21 +191,21 @@ function renderDetails() {
     $("details").innerHTML = myEv.map((e) => `<section class="ev-detail">
         <h2 class="ev-h">${esc(eventName(e, d, lang))}</h2>
         <dl>
-          ${e.date ? `<dt>${w("date")}</dt><dd>${esc(fmtDate(e.date, lang))}</dd>` : ""}
-          ${timeRange(e) ? `<dt>${w("time")}</dt><dd>${esc(timeRange(e, lang))}</dd>` : ""}
-          ${e.venue || e.address ? `<dt>${w("venue")}</dt><dd>${esc(e.venue)}${e.address ? `<div class="sub">${esc(e.address)}</div>` : ""}</dd>` : ""}
+          ${e.date ? `<dt>${w("date")}</dt><dd class="f-when">${esc(fmtDate(e.date, lang))}</dd>` : ""}
+          ${timeRange(e) ? `<dt>${w("time")}</dt><dd class="f-when">${esc(timeRange(e, lang))}</dd>` : ""}
+          ${e.venue || e.address ? `<dt>${w("venue")}</dt><dd class="f-where">${esc(e.venue)}${e.address ? `<div class="sub">${esc(e.address)}</div>` : ""}</dd>` : ""}
         </dl>
         <div class="links">${mapLink(e) ? `<a class="btn ghost sm" href="${mapLink(e)}" target="_blank" rel="noopener">${w("maps")}<span class="vh">: ${esc(e.name)}</span></a>` : ""}
           ${e.date ? `<a class="btn ghost sm" href="${calLink(d, e)}" target="_blank" rel="noopener">${w("cal")}<span class="vh">: ${esc(e.name)}</span></a>` : ""}</div>
       </section>`).join("")
-      + (d.dress ? `<dl class="ev-dress"><dt>${w("dress")}</dt><dd>${esc(T("dress"))}</dd></dl>` : "") + notesHTML(d);
+      + (d.dress ? `<dl class="ev-dress"><dt>${w("dress")}</dt><dd class="f-dress">${esc(T("dress"))}</dd></dl>` : "") + notesHTML(d);
     return;
   }
   $("details").innerHTML = `<dl>
-      ${d.date ? `<dt>${w("date")}</dt><dd>${esc(fmtDate(d.date, lang))}</dd>` : ""}
-      ${timeRange(d) ? `<dt>${w("time")}</dt><dd>${esc(timeRange(d, lang))}</dd>` : ""}
-      ${d.venue || d.address ? `<dt>${w("venue")}</dt><dd>${esc(T("venue"))}${d.address ? `<div class="sub">${esc(T("address"))}</div>` : ""}</dd>` : ""}
-      ${d.dress ? `<dt>${w("dress")}</dt><dd>${esc(T("dress"))}</dd>` : ""}
+      ${d.date ? `<dt>${w("date")}</dt><dd class="f-when">${esc(fmtDate(d.date, lang))}</dd>` : ""}
+      ${timeRange(d) ? `<dt>${w("time")}</dt><dd class="f-when">${esc(timeRange(d, lang))}</dd>` : ""}
+      ${d.venue || d.address ? `<dt>${w("venue")}</dt><dd class="f-where">${esc(T("venue"))}${d.address ? `<div class="sub">${esc(T("address"))}</div>` : ""}</dd>` : ""}
+      ${d.dress ? `<dt>${w("dress")}</dt><dd class="f-dress">${esc(T("dress"))}</dd>` : ""}
     </dl>
     <div class="links">${map ? `<a class="btn ghost sm" href="${map}" target="_blank" rel="noopener">${w("maps")}</a>` : ""}
     ${d.date ? `<a class="btn ghost sm" href="${calLink(d)}" target="_blank" rel="noopener">${w("cal")}</a>` : ""}</div>` + notesHTML(d);
