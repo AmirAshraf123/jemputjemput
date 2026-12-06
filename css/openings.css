@@ -634,8 +634,32 @@
   background: linear-gradient(90deg, rgba(0, 0, 0, .14), transparent 30%), var(--op-tex), var(--op-bg)
 }
 
-.s1 .ob-cover {
-  transform: rotateY(-168deg)
+/* 1: the closed card steps aside and shrinks a little, so there's room for the cover to open
+   2: the cover swings open to the left, showing its inside
+   3: the cover lets go and the card settles back where it belongs */
+.op-booklet .op-stage,
+.op-booklet .op-under {
+  transform-origin: 50% 40%;
+  transition: transform .6s cubic-bezier(.4, 0, .2, 1)
+}
+
+.op-booklet.s1:not(.s3) .op-stage,
+.op-booklet.s1:not(.s3) .op-under {
+  transform: translateX(21%) scale(.62)
+}
+
+.s2 .ob-cover {
+  transform: rotateY(-138deg)
+}
+
+.op-booklet.s3 .ob-cover {
+  opacity: 0;
+  transition: transform 1.2s cubic-bezier(.5, .05, .2, 1), opacity .5s
+}
+
+.op-booklet.s3 .op-stage,
+.op-booklet.s3 .op-under {
+  transition: transform .7s cubic-bezier(.4, 0, .2, 1)
 }
 
 /* ---------- scroll ---------- */
@@ -1060,4 +1084,71 @@
 
 .s1 .bow-svg>.bw-sheen {
   opacity: 0
+}
+
+/* the real card, waiting under the greeting card's cover and the ribbon's cover */
+.op-under {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none
+}
+
+.op-under .op-copy {
+  position: absolute;
+  left: 0;
+  top: 0
+}
+
+.op-oncard .op-stage {
+  z-index: 1
+}
+
+/* the template's light touch on the inside of a cover and the back of the folded card */
+.op-trim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center
+}
+
+.op-trim::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--op-trim);
+  border-radius: 6px
+}
+
+.op-trim.dbl::before {
+  border: 3px double var(--op-trim)
+}
+
+.op-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px
+}
+
+.op-band.top {
+  top: 0
+}
+
+.op-band.bottom {
+  bottom: 0
+}
+
+.op-orn .pg-orn {
+  color: var(--op-acc);
+  opacity: .75;
+  margin: 0
+}
+
+.op-orn .pg-orn i {
+  width: 46px
+}
+
+.op-orn .pg-orn b {
+  font-size: 16px
 }

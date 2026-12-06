@@ -8,7 +8,7 @@
 //  ribbon    — a cover wrapped with a satin sash tied in a bow; the bow unties, the sash slips off, the cover lifts away
 // Each one finishes exactly where the real card sits on the page, then fades away, so the hand-over is seamless.
 // Guests who prefer less motion get the same choice to tap, then the invitation straight away.
-import { esc, mix, textureCSS, cleanStyle, FONTS, contrast, OPEN_BACKS } from "./card.js";
+import { esc, mix, textureCSS, cleanStyle, FONTS, contrast, OPEN_BACKS, pageBandCSS, pageOrnamentHTML, hexRgb } from "./card.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -81,6 +81,16 @@ export function backdropCSS(st, back = "soft", url = "") {
   return "none";
 }
 
+/** The same light touch of the template the guest page's other pages have: a fine line round the edge (double for
+ *  double borders), a thin band of the border pattern top and bottom, and the ornament in the middle. Used for the
+ *  inside of the greeting card's cover and the back of the folded card in the envelope. */
+function PAGE_TRIM(st) {
+  const s = cleanStyle(st), band = pageBandCSS(st);
+  return `<span class="op-trim${s.frame === "double" ? " dbl" : ""}" style="--op-trim:rgba(${hexRgb(s.accent)},.32)" aria-hidden="true">
+    ${band ? `<i class="op-band top" style="background:${band}"></i><i class="op-band bottom" style="background:${band}"></i>` : ""}
+    <span class="op-orn">${pageOrnamentHTML(st)}</span></span>`;
+}
+
 /* ---------- what each opening looks like before it's tapped ---------- */
 const SEAL = (ini) => `<span class="op-seal" aria-hidden="true"><i class="sl"></i><i class="sr"></i><b>${esc(ini)}</b></span>`;
 const COVER = (o) => `<span class="op-cover-face"><span class="op-mono">${esc(o.initials)}</span>
@@ -122,7 +132,7 @@ const BUILD = {
       <span class="og-medal" aria-hidden="true"><b>${esc(o.initials)}</b></span>
     </button>`,
   booklet: (o) => `<button type="button" class="op-tap op-book" aria-label="${esc(o.label)}">
-      <span class="ob-cover"><span class="ob-front">${COVER(o)}</span><span class="ob-inside"></span></span>
+      <span class="ob-cover"><span class="ob-front">${COVER(o)}</span><span class="ob-inside">${PAGE_TRIM(o.style)}</span></span>
     </button>`,
   scroll: (o) => `<button type="button" class="op-tap op-scroll" aria-label="${esc(o.label)}">
       <span class="os-sheet"></span>
@@ -153,7 +163,7 @@ const RUN = {
     slot.style.cssText = `width:${cw}px;height:${ch}px;left:${(E.width - cw) / 2}px;bottom:${E.height * 0.05 - ch / 2}px`;
     // the card at its real size, shrunk to fit the envelope
     slot.innerHTML = `<span class="oe-scale" style="width:${L.w}px;height:${L.h}px;transform:scale(${cw / L.w})">
-      <span class="oe-half oe-top"></span><span class="oe-half oe-bot"><span class="oe-face"></span><span class="oe-backface"></span></span><span class="oe-crease"></span></span>`;
+      <span class="oe-half oe-top"></span><span class="oe-half oe-bot"><span class="oe-face"></span><span class="oe-backface">${PAGE_TRIM(o.style)}</span></span><span class="oe-crease"></span></span>`;
     slot.querySelector(".oe-top").append(cardCopy(o.card));
     slot.querySelector(".oe-face").append(cardCopy(o.card));
     await frame();
@@ -177,7 +187,12 @@ const RUN = {
     await wait(750);
   },
   async gatefold(ov) { ov.classList.add("s1"); await wait(250); ov.classList.add("s2"); await wait(1300); },
-  async booklet(ov) { ov.classList.add("s1"); await wait(1250); },
+  // the card moves aside to make room, its cover opens to show the inside, then it settles back into place
+  async booklet(ov) {
+    ov.classList.add("s1"); await wait(450);
+    ov.classList.add("s2"); await wait(1350);
+    ov.classList.add("s3"); await wait(750);
+  },
   async scroll(ov, o) {
     const sheet = ov.querySelector(".os-sheet"), copy = cardCopy(o.card);
     copy.style.transform = `scale(${o.target.width / layoutSize(o.card).w})`; copy.style.transformOrigin = "0 0";
@@ -211,6 +226,13 @@ export async function playOpening(kind, o) {
   ov.style.setProperty("--op-back", backdropCSS(o.style, o.back, o.backUrl));
   ov.innerHTML = `<div class="op-stage" ${place}>${BUILD[kind]({ ...o, target })}</div>
     <p class="op-hint">${esc(o.hint)}</p>`;
+  if (kind === "booklet" || kind === "ribbon") {
+    const under = document.createElement("div"), copy = cardCopy(o.card);
+    under.className = "op-under";
+    under.style.cssText = `left:${target.left}px;top:${target.top}px;width:${target.width}px;height:${target.height}px`;
+    copy.style.transform = `scale(${target.width / layoutSize(o.card).w})`; copy.style.transformOrigin = "0 0";
+    under.append(copy); ov.prepend(under);
+  }
   document.body.append(ov); document.body.classList.add("env-lock");
   // while it's showing, the invitation behind can't be reached, so Tab goes straight to it
   const behind = [document.querySelector(".skip"), document.querySelector("main"), document.querySelector(".music-btn"), document.querySelector(".reply-fab")].filter(Boolean);
