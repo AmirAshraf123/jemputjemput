@@ -3,7 +3,7 @@
      and fall back to the last copy when there's no signal.
    - Fonts, photos, music and code libraries never change once published, so they come from the saved copy first.
    - Replies and anything else sent to the database always need the network; they're never cached. */
-const VERSION = "jemput-v9";
+const VERSION = "jemput-v10";
 const SHELL = [
   "./", "index.html", "app.html", "edit.html", "invite.html", "door.html", "privacy.html", "manifest.webmanifest",
   "css/base.css", "css/card.css", "css/home.css", "css/guest.css", "css/editor.css", "css/door.css", "css/openings.css",

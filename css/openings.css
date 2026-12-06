@@ -10,13 +10,35 @@
   gap: 18px;
   padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
   color: var(--op-ink);
-  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge));
-  transition: opacity .45s ease;
   overflow: hidden
 }
 
-.op-overlay.leaving {
+/* the backdrop, on its own layer so it can fade while the card stays */
+.op-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge));
+  transition: opacity .6s ease
+}
+
+/* handing over to the real card: the backdrop and the props fade; the copy of the card stays put */
+.op-overlay.leaving::before,
+.leaving .op-words,
+.leaving .op-hint {
   opacity: 0
+}
+
+.op-overlay.leaving:not(.op-scroll) .op-stage {
+  opacity: 0;
+  transition: opacity .5s ease
+}
+
+.leaving.op-scroll .os-roll,
+.leaving.op-scroll .os-tie {
+  opacity: 0;
+  transition: opacity .45s ease
 }
 
 .op-words {
@@ -80,19 +102,16 @@
   outline-offset: 8px
 }
 
-.op-tap span,
-.op-tap i,
-.op-tap b {
+:where(.op-tap) :where(span, i, b) {
   display: block
 }
 
 /* full-screen openings (doors, curtains) and ones that sit on the card (greeting card, scroll, ribbon) */
-.op-full,
-.op-oncard {
-  background: transparent
+.op-full::before {
+  background: none
 }
 
-.op-oncard {
+.op-oncard::before {
   background: rgba(0, 0, 0, .18)
 }
 
@@ -270,8 +289,16 @@
 
 .oe-card {
   z-index: 2;
-  perspective: 1000px;
   transition: transform .85s cubic-bezier(.3, .7, .25, 1)
+}
+
+.oe-scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  perspective: 2400px
 }
 
 .s3 .oe-card {
@@ -483,8 +510,7 @@
 
 .op-overlay>.oe-card {
   z-index: 6;
-  transition: transform .7s cubic-bezier(.3, .75, .3, 1);
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .25))
+  transition: transform .7s cubic-bezier(.3, .75, .3, 1)
 }
 
 
@@ -815,33 +841,52 @@
 .or-band {
   position: absolute;
   z-index: 2;
-  pointer-events: none
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .28))
 }
 
 .or-v {
   top: 0;
   bottom: 0;
-  left: calc(50% - 6cqw);
-  width: 12cqw
+  left: calc(50% - 4.5cqw);
+  width: 9cqw
 }
 
+/* a sash round the lower part of the cover, below the names */
 .or-h {
-  left: 0;
-  right: 0;
-  top: calc(50% - 6cqw);
-  height: 12cqw
+  left: -1px;
+  right: -1px;
+  top: calc(var(--sash, 70%) - 5.5cqw);
+  height: 11cqw
+}
+
+.op-rib .op-cover-face {
+  align-content: start;
+  padding-top: 15cqw
 }
 
 .or-band i {
   position: absolute;
-  transition: transform .6s cubic-bezier(.5, 0, .7, .4), opacity .6s
+  transition: transform .75s cubic-bezier(.55, 0, .75, .3), opacity .6s .15s
 }
 
+/* satin: a soft sheen down the middle, and a fine stitched edge each side */
 .or-v i {
   left: 0;
   right: 0;
   height: 50%;
-  background: linear-gradient(90deg, var(--op-deep), var(--op-acc) 28%, color-mix(in srgb, var(--op-acc) 65%, #fff) 50%, var(--op-acc) 72%, var(--op-deep))
+  background:
+    linear-gradient(90deg, transparent 0 1.2cqw, color-mix(in srgb, var(--op-bg) 45%, transparent) 1.2cqw calc(1.2cqw + 1px), transparent 0 calc(100% - 1.2cqw - 1px), color-mix(in srgb, var(--op-bg) 45%, transparent) calc(100% - 1.2cqw - 1px) calc(100% - 1.2cqw), transparent 0),
+    linear-gradient(90deg, var(--op-deep), var(--op-acc) 22%, color-mix(in srgb, var(--op-acc) 55%, #fff) 46%, var(--op-acc) 62%, var(--op-deep))
+}
+
+.or-h i {
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    linear-gradient(180deg, transparent 0 1.2cqw, color-mix(in srgb, var(--op-bg) 45%, transparent) 1.2cqw calc(1.2cqw + 1px), transparent 0 calc(100% - 1.2cqw - 1px), color-mix(in srgb, var(--op-bg) 45%, transparent) calc(100% - 1.2cqw - 1px) calc(100% - 1.2cqw), transparent 0),
+    linear-gradient(180deg, var(--op-deep), var(--op-acc) 22%, color-mix(in srgb, var(--op-acc) 55%, #fff) 46%, var(--op-acc) 62%, var(--op-deep))
 }
 
 .or-v i:first-child {
@@ -850,13 +895,6 @@
 
 .or-v i:last-child {
   bottom: 0
-}
-
-.or-h i {
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: linear-gradient(180deg, var(--op-deep), var(--op-acc) 28%, color-mix(in srgb, var(--op-acc) 65%, #fff) 50%, var(--op-acc) 72%, var(--op-deep))
 }
 
 .or-h i:first-child {
@@ -868,89 +906,126 @@
 }
 
 .s2 .or-v i:first-child {
-  transform: translateY(-115%);
+  transform: translateY(-112%);
   opacity: 0
 }
 
 .s2 .or-v i:last-child {
-  transform: translateY(115%);
+  transform: translateY(112%);
   opacity: 0
 }
 
 .s2 .or-h i:first-child {
-  transform: translateX(-115%);
+  transform: translateX(-112%);
   opacity: 0
 }
 
 .s2 .or-h i:last-child {
-  transform: translateX(115%);
+  transform: translateX(112%);
   opacity: 0
 }
 
+/* the bow */
 .or-bow {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 46cqw;
-  height: 30cqw;
-  transform: translate(-50%, -50%);
+  top: var(--sash, 70%);
+  width: 62cqw;
+  transform: translate(-50%, -46%);
   z-index: 3;
-  transition: transform .4s cubic-bezier(.3, 1.6, .5, 1), opacity .35s .1s
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3));
+  animation: bow-sway 4s ease-in-out infinite
 }
 
-.or-bow .lp {
-  position: absolute;
-  top: 4%;
-  width: 46%;
-  height: 62%;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(ellipse at 50% 60%, var(--op-deep) 0 22%, var(--op-acc) 40%, color-mix(in srgb, var(--op-acc) 70%, #fff) 70%, var(--op-acc));
-  box-shadow: 0 3px 6px rgba(0, 0, 0, .3)
+@keyframes bow-sway {
+  50% {
+    transform: translate(-50%, -46%) rotate(-1.5deg)
+  }
 }
 
-.or-bow .lp.l {
-  left: 2%;
-  transform: rotate(-18deg)
+.open .or-bow {
+  animation: none
 }
 
-.or-bow .lp.r {
-  right: 2%;
-  transform: rotate(18deg)
+.bow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible
 }
 
-.or-bow .tl {
-  position: absolute;
-  top: 44%;
-  width: 14%;
-  height: 62%;
-  background: linear-gradient(90deg, var(--op-deep), var(--op-acc), var(--op-deep));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%)
+.bw-hi {
+  stop-color: color-mix(in srgb, var(--op-acc) 50%, #fff)
 }
 
-.or-bow .tl.l {
-  left: 36%;
-  transform: rotate(16deg)
+.bw-mid {
+  stop-color: var(--op-acc)
 }
 
-.or-bow .tl.r {
-  right: 36%;
-  transform: rotate(-16deg)
+.bw-lo {
+  stop-color: var(--op-deep)
 }
 
-.or-bow b {
-  position: absolute;
-  left: 50%;
-  top: 36%;
-  width: 18%;
-  height: 30%;
-  transform: translate(-50%, 0);
-  border-radius: 40%;
-  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--op-acc) 60%, #fff), var(--op-acc) 55%, var(--op-deep));
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .35)
+.bw-fold {
+  fill: var(--op-deep);
+  opacity: .55
 }
 
-.s1 .or-bow {
-  transform: translate(-50%, -50%) scale(1.35);
+.bw-sheen {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .35
+}
+
+/* untying: the loops slip through the knot, the tails fall, then the knot lets go */
+.bw-loop,
+.bw-tail,
+.bw-knot {
+  transform-box: fill-box;
+  transition: transform .5s cubic-bezier(.5, 0, .7, .4), opacity .4s .12s
+}
+
+.bw-ll {
+  transform-origin: 100% 60%
+}
+
+.bw-lr {
+  transform-origin: 0 60%
+}
+
+.bw-tail {
+  transform-origin: 50% 0
+}
+
+.s1 .bw-ll {
+  transform: scale(.15, .5) rotate(18deg);
+  opacity: 0
+}
+
+.s1 .bw-lr {
+  transform: scale(.15, .5) rotate(-18deg);
+  opacity: 0
+}
+
+.s1 .bw-tl {
+  transform: translate(-6%, 30%) rotate(8deg);
+  opacity: 0
+}
+
+.s1 .bw-tr {
+  transform: translate(6%, 30%) rotate(-8deg);
+  opacity: 0
+}
+
+.bw-knot {
+  transform-origin: 50% 50%;
+  transition-delay: .2s
+}
+
+.s1 .bw-knot {
+  transform: scale(.4);
   opacity: 0
 }
 
@@ -980,6 +1055,14 @@
 }
 
 /* the scroll lies rolled up on the table until it's untied */
-.op-overlay.op-scroll {
+.op-overlay.op-scroll::before {
   background: radial-gradient(ellipse 120% 90% at 50% 40%, var(--op-table), var(--op-table-edge))
+}
+
+.bw-sheen {
+  transition: opacity .3s
+}
+
+.s1 .bow-svg>.bw-sheen {
+  opacity: 0
 }

@@ -5,7 +5,7 @@
 //  booklet   — a greeting card's front cover, which opens like a book
 //  scroll    — a rolled scroll with a ribbon; the rolls part and the invitation unrolls between them
 //  curtains  — stage curtains with a pelmet; they draw back to the sides
-//  ribbon    — a wrapped cover tied with a ribbon and bow; the bow pops, the ribbon slips off, the cover lifts away
+//  ribbon    — a cover wrapped with a satin sash tied in a bow; the bow unties, the sash slips off, the cover lifts away
 // Each one finishes exactly where the real card sits on the page, then fades away, so the hand-over is seamless.
 // Guests who prefer less motion get the same choice to tap, then the invitation straight away.
 import { esc, mix, textureCSS, cleanStyle, FONTS, contrast } from "./card.js";
@@ -14,15 +14,18 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A copy of the card to animate (the real one waits underneath). */
-function cardCopy(cardEl, width) {
+/** A copy of the card to animate (the real one waits underneath). It's laid out at exactly the real card's size
+ *  and only ever scaled, so when it lands it is pixel-for-pixel the card it hands over to. */
+function cardCopy(cardEl) {
   const src = cardEl.querySelector(".card") || cardEl;
   const c = src.cloneNode(true);
   c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-  c.style.width = width + "px"; c.style.maxWidth = "none"; c.style.margin = "0";
+  c.style.width = src.offsetWidth + "px"; c.style.maxWidth = "none"; c.style.margin = "0";
   c.classList.add("op-copy");
   return c;
 }
+/** The real card's own size on the page, before any scaling. */
+const layoutSize = (cardEl) => { const src = cardEl.querySelector(".card") || cardEl; return { w: src.offsetWidth, h: src.offsetHeight }; };
 /** Where the real card is on the screen (the overlay's animations end there). */
 function cardRect(cardEl) {
   const r = (cardEl.querySelector(".card") || cardEl).getBoundingClientRect();
@@ -44,6 +47,29 @@ function vars(st) {
 const SEAL = (ini) => `<span class="op-seal" aria-hidden="true"><i class="sl"></i><i class="sr"></i><b>${esc(ini)}</b></span>`;
 const COVER = (o) => `<span class="op-cover-face"><span class="op-cover-k">${esc(o.kicker)}</span><span class="op-mono">${esc(o.initials)}</span>
   ${o.names ? `<span class="op-cover-n">${esc(o.names)}</span>` : ""}${o.forName ? `<span class="op-cover-for">${esc(o.forName)}</span>` : ""}</span>`;
+/** A satin bow: two loops with their inner folds in shadow, a knot, and two tails cut in a V. */
+const BOW = `<svg viewBox="0 0 200 150" class="bow-svg">
+  <defs>
+    <linearGradient id="bwL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="bw-hi"/><stop offset=".45" class="bw-mid"/><stop offset="1" class="bw-lo"/></linearGradient>
+    <linearGradient id="bwR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" class="bw-hi"/><stop offset=".45" class="bw-mid"/><stop offset="1" class="bw-lo"/></linearGradient>
+    <linearGradient id="bwT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bw-lo"/><stop offset=".35" class="bw-mid"/><stop offset="1" class="bw-hi"/></linearGradient>
+    <radialGradient id="bwK" cx=".4" cy=".35" r=".7"><stop offset="0" class="bw-hi"/><stop offset=".6" class="bw-mid"/><stop offset="1" class="bw-lo"/></radialGradient>
+  </defs>
+  <g class="bw-tail bw-tl"><path d="M95 78 C86 98 74 118 58 142 L71 136 L76 148 C90 124 100 102 104 80 Z" fill="url(#bwT)"/></g>
+  <g class="bw-tail bw-tr"><path d="M105 78 C114 98 126 118 142 142 L129 136 L124 148 C110 124 100 102 96 80 Z" fill="url(#bwT)"/></g>
+  <g class="bw-loop bw-ll">
+    <path d="M100 72 C78 34 30 14 16 38 C4 60 34 88 100 76 Z" fill="url(#bwL)"/>
+    <path d="M100 74 C80 56 46 44 34 54 C44 66 74 74 100 74 Z" class="bw-fold"/>
+    <path d="M28 34 C40 24 60 28 76 40" class="bw-sheen"/>
+  </g>
+  <g class="bw-loop bw-lr">
+    <path d="M100 72 C122 34 170 14 184 38 C196 60 166 88 100 76 Z" fill="url(#bwR)"/>
+    <path d="M100 74 C120 56 154 44 166 54 C156 66 126 74 100 74 Z" class="bw-fold"/>
+    <path d="M172 34 C160 24 140 28 124 40" class="bw-sheen"/>
+  </g>
+  <rect x="88" y="60" width="24" height="28" rx="9" fill="url(#bwK)" class="bw-knot"/>
+  <path d="M93 66 C98 63 103 63 107 66" class="bw-sheen"/>
+</svg>`;
 const BUILD = {
   envelope: (o) => `<button type="button" class="op-tap op-env" aria-label="${esc(o.label)}">
       <span class="oe-back"><span class="oe-liner"></span></span>
@@ -72,8 +98,8 @@ const BUILD = {
     </button>`,
   ribbon: (o) => `<button type="button" class="op-tap op-rib" aria-label="${esc(o.label)}">
       <span class="or-cover">${COVER(o)}</span>
-      <span class="or-band or-v"><i></i><i></i></span><span class="or-band or-h"><i></i><i></i></span>
-      <span class="or-bow" aria-hidden="true"><i class="lp l"></i><i class="lp r"></i><i class="tl l"></i><i class="tl r"></i><b></b></span>
+      <span class="or-band or-h"><i></i><i></i></span>
+      <span class="or-bow" aria-hidden="true">${BOW}</span>
     </button>`,
 };
 /** Openings that cover the whole screen (the page shows through as they open) vs. ones that sit where the card is. */
@@ -84,12 +110,14 @@ const RUN = {
   async envelope(ov, o) {
     const env = ov.querySelector(".op-env"), slot = ov.querySelector(".oe-card");
     // the card, folded in half, tucked in the envelope
-    const E = env.getBoundingClientRect(), aspect = o.target.height / o.target.width;
+    const E = env.getBoundingClientRect(), L = layoutSize(o.card), aspect = L.h / L.w;
     const cw = Math.min(E.width * 0.86, (E.height * 0.92 * 2) / aspect), ch = cw * aspect;
     slot.style.cssText = `width:${cw}px;height:${ch}px;left:${(E.width - cw) / 2}px;bottom:${E.height * 0.05 - ch / 2}px`;
-    slot.innerHTML = `<span class="oe-half oe-top"></span><span class="oe-half oe-bot"><span class="oe-face"></span><span class="oe-backface"></span></span><span class="oe-crease"></span>`;
-    slot.querySelector(".oe-top").append(cardCopy(o.card, cw));
-    slot.querySelector(".oe-face").append(cardCopy(o.card, cw));
+    // the card at its real size, shrunk to fit the envelope
+    slot.innerHTML = `<span class="oe-scale" style="width:${L.w}px;height:${L.h}px;transform:scale(${cw / L.w})">
+      <span class="oe-half oe-top"></span><span class="oe-half oe-bot"><span class="oe-face"></span><span class="oe-backface"></span></span><span class="oe-crease"></span></span>`;
+    slot.querySelector(".oe-top").append(cardCopy(o.card));
+    slot.querySelector(".oe-face").append(cardCopy(o.card));
     await frame();
     ov.classList.add("s1");          // the seal cracks
     await wait(320);
@@ -113,8 +141,9 @@ const RUN = {
   async gatefold(ov) { ov.classList.add("s1"); await wait(250); ov.classList.add("s2"); await wait(1300); },
   async booklet(ov) { ov.classList.add("s1"); await wait(1250); },
   async scroll(ov, o) {
-    const sheet = ov.querySelector(".os-sheet");
-    sheet.append(cardCopy(o.card, o.target.width));
+    const sheet = ov.querySelector(".os-sheet"), copy = cardCopy(o.card);
+    copy.style.transform = `scale(${o.target.width / layoutSize(o.card).w})`; copy.style.transformOrigin = "0 0";
+    sheet.append(copy);
     ov.classList.add("s1"); await wait(300);
     ov.classList.add("s2"); await wait(1400);
   },
@@ -140,7 +169,7 @@ export async function playOpening(kind, o) {
   ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", o.kicker);
   const target = cardRect(o.card);
   // openings that sit on the card take its exact place and size
-  const place = ON_CARD.has(kind) ? `style="left:${target.left}px;top:${target.top}px;width:${target.width}px;height:${Math.min(target.height, innerHeight - target.top - 8)}px"` : "";
+  const place = ON_CARD.has(kind) ? `style="left:${target.left}px;top:${target.top}px;width:${target.width}px;height:${Math.min(target.height, innerHeight - target.top)}px"` : "";
   ov.innerHTML = `<div class="op-stage" ${place}>${BUILD[kind]({ ...o, target })}</div>
     <div class="op-words"><p class="op-kicker">${esc(o.kicker)}</p>${o.forName ? `<p class="op-for">${esc(o.forName)}</p>` : ""}</div>
     <p class="op-hint">${esc(o.hint)}</p>`;
@@ -154,8 +183,10 @@ export async function playOpening(kind, o) {
   o.onTap?.();
   btn.disabled = true; ov.classList.add("open");
   if (!reduce()) await RUN[kind](ov, { ...o, target });
+  // the backdrop and everything but the card fade away; the copy of the card, lying exactly on the real one, stays,
+  // so taking the overlay away at the end changes nothing you can see
   ov.classList.add("leaving");
-  await wait(reduce() ? 0 : 450);
+  await wait(reduce() ? 0 : 650);
   ov.remove(); document.body.classList.remove("env-lock");
   behind.forEach((el) => (el.inert = false));
 }

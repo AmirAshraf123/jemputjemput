@@ -424,7 +424,8 @@ function replyForSomeoneElse() {
 }
 
 /* ---------- opening: an envelope the guest taps, or a gentle fade-in ---------- */
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// (a function, not a constant: the first drawing of the page can happen before this line has run)
+function reduceMotion() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
 // petals or sparkles falling, and stickers blooming in, as the card appears
 function celebrate() {
   const d = cleanDetails(inv.details), st = cleanStyle(inv.style);
@@ -433,7 +434,7 @@ function celebrate() {
 }
 function setupOpening() {
   const d = cleanDetails(inv.details);
-  if (d.opening === "fade" && !reduceMotion) $("card").classList.add("reveal");
+  if (d.opening === "fade" && !reduceMotion()) { document.body.classList.remove("op-fade"); $("card").classList.remove("reveal"); void document.body.offsetWidth; document.body.classList.add("op-fade"); $("card").classList.add("reveal"); }
   if (d.opening === "none" || d.opening === "fade") { celebrate(); return; }
   const names = [d.name1, d.name2].filter((x) => x.trim()).join(" & ");
   playOpening(d.opening, {
@@ -471,8 +472,8 @@ function replyButton() {
     replyBtn = document.createElement("button");
     replyBtn.type = "button"; replyBtn.className = "btn reply-fab";
     replyBtn.addEventListener("click", () => {
-      $("rsvp").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      setTimeout(() => $("rsvp").querySelector(".choice button, button, input")?.focus({ preventScroll: true }), reduceMotion ? 0 : 450);
+      $("rsvp").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+      setTimeout(() => $("rsvp").querySelector(".choice button, button, input")?.focus({ preventScroll: true }), reduceMotion() ? 0 : 450);
     });
     document.body.append(replyBtn);
     new IntersectionObserver(([e]) => { rsvpSeen = e.isIntersecting; replyBtn.hidden = rsvpSeen || !replyBtn.dataset.on; }, { threshold: 0.15 }).observe($("rsvp"));

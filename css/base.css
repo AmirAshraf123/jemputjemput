@@ -1014,23 +1014,45 @@ input[type=range]:focus-visible::-moz-range-thumb {
   outline: none
 }
 
+/* gentle fade-in: the page comes up softly, then the card drifts in out of a slight blur.
+   (translate and scale, not transform, so it adds to the cover's own sizing rather than replacing it) */
+body.op-fade main {
+  animation: page-in 1.4s ease-out both
+}
+
 #card.reveal {
-  animation: card-in .7s ease-out both
+  animation: card-in 2.2s cubic-bezier(.22, .61, .36, 1) .25s both
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0
+  }
 }
 
 @keyframes card-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(14px)
+    translate: 0 22px;
+    scale: .97;
+    filter: blur(8px)
   }
 
-  to {
+  45% {
+    filter: blur(1.5px)
+  }
+
+  100% {
     opacity: 1;
-    transform: none
+    translate: 0 0;
+    scale: 1;
+    filter: none
   }
 }
 
 @media (prefers-reduced-motion:reduce) {
+
+  body.op-fade main,
   #card.reveal {
     animation: none
   }
